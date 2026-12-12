@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function LandingNav() {
@@ -15,9 +15,10 @@ export function LandingNav() {
   }, []);
 
   const links = [
-    { label: "Product", href: "#features" },
-    { label: "How it works", href: "#how-it-works" },
-    { label: "Pricing", href: "#pricing" },
+    { label: "Features", href: "/features" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
   ];
 
   return (
@@ -43,9 +44,9 @@ export function LandingNav() {
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-6">
           {links.map((l) => (
-            <a key={l.label} href={l.href} className="text-[14px] text-[#999] hover:text-white transition-colors">
+            <Link key={l.label} href={l.href} className="text-[14px] text-[#999] hover:text-white transition-colors">
               {l.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -54,8 +55,16 @@ export function LandingNav() {
           <Link href="/login">
             <Button variant="secondary" size="sm">Sign in</Button>
           </Link>
-          <Link href="/signup">
-            <Button variant="primary" size="sm">Get started</Button>
+          <Link
+            href="https://github.com/7-Blocks/BluePrint"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button variant="primary" size="sm">
+              <Star size={14} className="fill-[#f5b82e] text-[#f5b82e]" aria-hidden="true" />
+              <span className="font-semibold text-black">100+</span>
+              <span className="text-[#999]">GitHub stars</span>
+            </Button>
           </Link>
         </div>
 
@@ -73,13 +82,24 @@ export function LandingNav() {
       {mobileOpen && (
         <div className="absolute top-14 left-0 right-0 bg-[#090909] border-b border-[#1a1a1a] p-4 flex flex-col gap-3 md:hidden">
           {links.map((l) => (
-            <a key={l.label} href={l.href} className="text-[15px] text-[#999] hover:text-white py-1" onClick={() => setMobileOpen(false)}>
+            <Link key={l.label} href={l.href} className="text-[15px] text-[#999] hover:text-white py-1" onClick={() => setMobileOpen(false)}>
               {l.label}
-            </a>
+            </Link>
           ))}
           <div className="flex gap-2 pt-2 border-t border-[#1a1a1a]">
             <Link href="/login" className="flex-1"><Button variant="secondary" size="md" className="w-full">Sign in</Button></Link>
-            <Link href="/signup" className="flex-1"><Button variant="primary" size="md" className="w-full">Get started</Button></Link>
+            <Link
+              href="https://github.com/7-Blocks/BluePrint"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1"
+            >
+              <Button variant="primary" size="md" className="w-full">
+                <Star size={14} className="fill-[#f5b82e] text-[#f5b82e]" aria-hidden="true" />
+                <span className="font-semibold text-black">100+</span>
+                <span className="text-[#999]">GitHub stars</span>
+              </Button>
+            </Link>
           </div>
         </div>
       )}
