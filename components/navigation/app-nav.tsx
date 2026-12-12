@@ -24,7 +24,7 @@ export function AppNav() {
   return (
     <nav className="h-14 bg-[#090909] border-b border-[#1a1a1a] flex items-center px-6 gap-4 sticky top-0 z-40">
       {/* Logo */}
-      <Link href="/projects" className="flex items-center gap-2 mr-4">
+      <Link href="/" className="flex items-center gap-2 mr-4">
         <div className="w-7 h-7 rounded-[8px] bg-white flex items-center justify-center">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />

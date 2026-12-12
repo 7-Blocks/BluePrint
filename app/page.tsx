@@ -1,25 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import {
-  ArrowRight, Check, ChevronDown, Zap, GitBranch, Users, MessageSquare,
-  History, CheckCircle, Share2, Layout, Plus, Minus
-} from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { LandingNav } from "@/components/landing/nav";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { InteractiveDemo } from "@/components/landing/interactive-demo";
 import { Button } from "@/components/ui/button";
-
-const FEATURES = [
-  { icon: Zap, title: "AI-Assisted Structuring", desc: "Describe your idea in plain English. Our AI extracts pages, features, and workflows automatically.", color: "#6a4cf5" },
-  { icon: Layout, title: "Visual Page Mapping", desc: "See your entire project as an interactive map. Understand how every page connects.", color: "#0099ff" },
-  { icon: GitBranch, title: "Connected Workflows", desc: "Draw relationships between features. Show clients exactly how things work together.", color: "#d44df0" },
-  { icon: Users, title: "Client Collaboration", desc: "Share a beautiful, client-friendly view. No technical knowledge required.", color: "#22c55e" },
-  { icon: MessageSquare, title: "Contextual Comments", desc: "Clients leave feedback directly on specific features. No more confusing email threads.", color: "#ff7a3d" },
-  { icon: History, title: "Version Comparison", desc: "Track every change. Compare versions side-by-side with visual diff highlighting.", color: "#ff5577" },
-  { icon: CheckCircle, title: "Scope Approval", desc: "Get formal sign-off on the project scope before development begins.", color: "#22c55e" },
-  { icon: Share2, title: "Shareable Links", desc: "Generate a shareable link for any project. Control who can view and comment.", color: "#0099ff" },
-];
 
 const STEPS = [
   { num: "01", title: "Describe your idea", desc: "Write what you want to build in plain English. No technical jargon needed." },
@@ -28,61 +13,12 @@ const STEPS = [
   { num: "04", title: "Share and approve", desc: "Send a beautiful project plan to your client. Collect feedback and get sign-off." },
 ];
 
-const PRICING = [
-  {
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    desc: "Perfect for trying Blueprint",
-    features: ["2 active projects", "Basic visual editor", "Limited sharing (3 views)", "Community support"],
-    cta: "Start for free",
-    featured: false,
-  },
-  {
-    name: "Pro",
-    price: "$29",
-    period: "per month",
-    desc: "For freelancers and independent developers",
-    features: ["Unlimited projects", "AI-assisted structuring", "Advanced visual editing", "Version history", "Client collaboration", "Priority support"],
-    cta: "Start Pro trial",
-    featured: true,
-  },
-  {
-    name: "Agency",
-    price: "$79",
-    period: "per month",
-    desc: "For teams and agencies",
-    features: ["Everything in Pro", "Multiple workspaces", "Team collaboration", "Advanced approval workflows", "Branded client sharing", "Dedicated support"],
-    cta: "Contact sales",
-    featured: false,
-  },
-];
-
-const FAQS = [
-  { q: "What is project scoping?", a: "Project scoping is the process of defining exactly what will be built before development starts. It includes pages, features, user roles, and workflows — everything a developer needs to give an accurate estimate." },
-  { q: "Do clients need technical knowledge to use Blueprint?", a: "No. The client-facing view uses plain English throughout. Clients see a visual map of their project and can leave comments without understanding any technical concepts." },
-  { q: "How does the AI structuring work?", a: "You describe your project idea in plain English. Our AI analyzes the description and extracts pages, features, user roles, and workflows. You can then edit, accept, or reject each suggestion." },
-  { q: "Can I share a project without requiring a login?", a: "Yes. You can generate a shareable link that anyone can view without creating an account. You control whether viewers can leave comments." },
-  { q: "What happens after the client approves the scope?", a: "The approved scope is locked as a reference document. Both parties can refer back to it throughout development to prevent scope creep." },
-  { q: "Is there a free trial for paid plans?", a: "Yes. Pro and Agency plans include a 14-day free trial with no credit card required." },
-];
-
-function FAQItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="border-b border-[#1a1a1a] last:border-0">
-      <button
-        className="w-full flex items-center justify-between py-5 text-left gap-4"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <span className="text-[15px] font-medium text-white">{q}</span>
-        <span className="flex-shrink-0 text-[#555]">{open ? <Minus size={16} /> : <Plus size={16} />}</span>
-      </button>
-      {open && <p className="text-[15px] text-[#999] leading-relaxed pb-5">{a}</p>}
-    </div>
-  );
-}
+const FOOTER_ROUTES: Record<string, string> = {
+  Features: "/features",
+  Pricing: "/pricing",
+  About: "/about",
+  Contact: "/contact",
+};
 
 export default function LandingPage() {
   return (
@@ -105,7 +41,7 @@ export default function LandingPage() {
                   Start planning for free <ArrowRight size={16} />
                 </Button>
               </Link>
-              <Link href="/projects/proj-eduflow/review">
+              <Link href="/projects">
                 <Button variant="secondary" size="lg">Explore an example</Button>
               </Link>
             </div>
@@ -119,7 +55,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
-              The old way doesn't work.
+              The old way doesn&apos;t work.
             </h2>
             <p className="text-[17px] text-[#999] max-w-[480px] mx-auto">
               Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
@@ -190,39 +126,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="py-24 px-6 border-t border-[#1a1a1a]">
-        <div className="max-w-[1200px] mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
-              Everything you need to scope a project.
-            </h2>
-            <p className="text-[17px] text-[#999] max-w-[480px] mx-auto">
-              Built for developers and agencies who want to communicate clearly with clients.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {FEATURES.map((f, i) => {
-              const Icon = f.icon;
-              const isSpotlight = i === 1 || i === 5;
-              return (
-                <div
-                  key={f.title}
-                  className={`rounded-[20px] p-6 border ${isSpotlight ? "border-transparent" : "bg-[#141414] border-[#262626]"}`}
-                  style={isSpotlight ? { background: f.color, borderColor: "transparent" } : {}}
-                >
-                  <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center mb-4 ${isSpotlight ? "bg-white/20" : "bg-[#1c1c1c]"}`}>
-                    <Icon size={18} style={{ color: isSpotlight ? "white" : f.color }} />
-                  </div>
-                  <h3 className="text-[15px] font-semibold text-white mb-2">{f.title}</h3>
-                  <p className={`text-[13px] leading-relaxed ${isSpotlight ? "text-white/80" : "text-[#999]"}`}>{f.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* Interactive Demo */}
       <section className="py-24 px-6 border-t border-[#1a1a1a]">
         <div className="max-w-[1200px] mx-auto">
@@ -236,69 +139,6 @@ export default function LandingPage() {
           </div>
           <div className="bg-[#141414] border border-[#262626] rounded-[20px] p-8">
             <InteractiveDemo />
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="py-24 px-6 border-t border-[#1a1a1a]">
-        <div className="max-w-[1200px] mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
-              Simple, honest pricing.
-            </h2>
-            <p className="text-[17px] text-[#999] max-w-[400px] mx-auto">
-              Start free. Upgrade when you need more.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-4">
-            {PRICING.map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-[20px] p-6 border flex flex-col ${
-                  plan.featured ? "bg-[#1c1c1c] border-[#6a4cf5]/40" : "bg-[#141414] border-[#262626]"
-                }`}
-              >
-                {plan.featured && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#6a4cf5]/20 border border-[#6a4cf5]/30 mb-4 self-start">
-                    <span className="text-[11px] font-medium text-[#a78bfa]">Most popular</span>
-                  </div>
-                )}
-                <h3 className="text-[22px] font-semibold text-white mb-1">{plan.name}</h3>
-                <p className="text-[13px] text-[#555] mb-4">{plan.desc}</p>
-                <div className="flex items-baseline gap-1 mb-6">
-                  <span className="text-[42px] font-semibold text-white tracking-tight">{plan.price}</span>
-                  <span className="text-[14px] text-[#555]">/{plan.period}</span>
-                </div>
-                <div className="space-y-2.5 mb-8 flex-1">
-                  {plan.features.map((f) => (
-                    <div key={f} className="flex items-center gap-2.5">
-                      <Check size={14} className="text-[#22c55e] flex-shrink-0" />
-                      <span className="text-[14px] text-[#999]">{f}</span>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/signup">
-                  <Button variant={plan.featured ? "primary" : "secondary"} size="md" className="w-full">
-                    {plan.cta}
-                  </Button>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="py-24 px-6 border-t border-[#1a1a1a]">
-        <div className="max-w-[720px] mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
-              Common questions.
-            </h2>
-          </div>
-          <div className="bg-[#141414] border border-[#262626] rounded-[20px] px-6">
-            {FAQS.map((faq) => <FAQItem key={faq.q} {...faq} />)}
           </div>
         </div>
       </section>
@@ -357,17 +197,28 @@ export default function LandingPage() {
                 <h4 className="text-[13px] font-medium text-white mb-3">{col.title}</h4>
                 <div className="space-y-2">
                   {col.links.map((l) => (
-                    <a key={l} href="#" className="block text-[13px] text-[#555] hover:text-[#999] transition-colors">{l}</a>
+                    <a key={l} href={FOOTER_ROUTES[l] ?? "#"} className="block text-[13px] text-[#555] hover:text-[#999] transition-colors">{l}</a>
                   ))}
                 </div>
               </div>
             ))}
           </div>
           <div className="border-t border-[#1a1a1a] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[12px] text-[#555]">© 2025 Blueprint. All rights reserved.</p>
+            <p className="text-[12px] text-[#555]">© 2027 7Blocks. All rights reserved.</p>
             <div className="flex items-center gap-4">
-              {["Twitter", "GitHub", "LinkedIn"].map((s) => (
-                <a key={s} href="#" className="text-[12px] text-[#555] hover:text-[#999] transition-colors">{s}</a>
+              {[
+                { label: "GitHub", href: "https://github.com/7-Blocks" },
+                { label: "LinkedIn", href: "https://www.linkedin.com/company/7blocks" },
+              ].map(({ label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[12px] text-[#555] hover:text-[#999] transition-colors"
+                >
+                  {label}
+                </a>
               ))}
             </div>
           </div>
