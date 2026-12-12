@@ -15,6 +15,15 @@
 
 ---
 
+<table>
+  <tr>
+    <td width="50%"><img width="1917" height="943" alt="Screenshot 2026-12-12 164057" src="https://github.com/user-attachments/assets/00aca1e2-11a9-4096-b32e-a3944c54984f" /></td>
+    <td width="50%"><img width="1917" height="942" alt="Screenshot 2026-12-12 164132" src="https://github.com/user-attachments/assets/2bae7d0a-a76a-4fbe-982e-0548df3d9194" /></td>
+  </tr>
+</table>
+
+---
+
 ## 📖 About Blueprint
 
 Blueprint is an AI-powered project scoping platform designed to simplify the process of transforming ideas into actionable software project plans.
