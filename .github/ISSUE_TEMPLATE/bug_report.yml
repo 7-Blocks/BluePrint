@@ -1,0 +1,40 @@
+name: Bug report
+description: Report behavior that is not working as expected.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Check existing issues first, then provide enough detail to reproduce the problem.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A concise description of the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to...\n2. Click...\n3. Observe..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, operating system, and any relevant project details.
+      placeholder: "Browser and version:\nOperating system:"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or logs
+      description: Include non-sensitive screenshots or relevant error messages.

@@ -1,0 +1,42 @@
+- name: accessibility
+  color: "5319e7"
+  description: Accessibility barriers and improvements
+- name: bug
+  color: "d73a4a"
+  description: Something is not working as expected
+- name: documentation
+  color: "0075ca"
+  description: Documentation updates and corrections
+- name: enhancement
+  color: "a2eeef"
+  description: New functionality or product improvements
+- name: performance
+  color: "fbca04"
+  description: Performance issues and improvements
+- name: question
+  color: "d876e3"
+  description: Questions about using or contributing to Blueprint
+- name: refactoring
+  color: "cfd3d7"
+  description: Code structure and maintainability improvements
+- name: security
+  color: "b60205"
+  description: Security reports and hardening
+- name: ui/ux
+  color: "1d76db"
+  description: User interface and experience improvements
+- name: "event: ecsoc26"
+  color: "0e8a16"
+  description: Related to ECSoC26
+- name: "area: app"
+  color: "bfd4f2"
+  description: Application source and components
+- name: "area: docs"
+  color: "0075ca"
+  description: Documentation files
+- name: "area: github"
+  color: "d4c5f9"
+  description: GitHub configuration and automation
+- name: "area: tooling"
+  color: "f9d0c4"
+  description: Build, lint, and project tooling

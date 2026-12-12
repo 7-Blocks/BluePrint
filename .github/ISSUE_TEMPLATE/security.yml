@@ -1,0 +1,19 @@
+name: Security report
+description: Start a private security report. Do not disclose vulnerability details publicly.
+title: "[Security] "
+labels:
+  - security
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post vulnerability details, exploit steps, credentials, or sensitive data in a public issue.**
+
+        Report vulnerabilities privately through [GitHub's private vulnerability reporting](https://github.com/7-Blocks/BluePrint/security/advisories/new). Use this form only to confirm that a private report was submitted or to discuss non-sensitive security questions.
+  - type: checkboxes
+    id: private-report
+    attributes:
+      label: Private reporting
+      options:
+        - label: I have submitted vulnerability details privately and will not include sensitive information in this issue.
+          required: true

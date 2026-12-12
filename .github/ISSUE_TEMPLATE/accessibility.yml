@@ -1,0 +1,52 @@
+name: Accessibility
+description: Report an accessibility barrier in Blueprint.
+title: "[Accessibility] "
+labels:
+  - accessibility
+body:
+  - type: markdown
+    attributes:
+      value: Describe the barrier and how it affects using Blueprint.
+  - type: input
+    id: location
+    attributes:
+      label: Page or component
+      description: Where did you encounter the issue?
+      placeholder: For example, the project editor toolbar
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks task completion
+        - Makes a task difficult
+        - Minor inconvenience
+    validations:
+      required: true
+  - type: textarea
+    id: assistive-technology
+    attributes:
+      label: Assistive technology
+      description: Include the screen reader, browser, or input method if relevant.
+      placeholder: "For example: NVDA with Firefox, keyboard only"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to...\n2. Navigate to...\n3. Observe..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected accessible behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
