@@ -1,0 +1,30 @@
+name: UI/UX feedback
+description: Suggest a visual or interaction improvement.
+title: "[UI/UX] "
+labels:
+  - ui/ux
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page or component
+      description: Where did you notice the usability or visual issue?
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Current experience
+      description: Explain what feels unclear, difficult, or inconsistent.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Suggested improvement
+      description: Describe the change that would improve the experience.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or examples
+      description: Include safe-to-share visual references or steps.

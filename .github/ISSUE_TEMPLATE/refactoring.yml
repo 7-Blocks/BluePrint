@@ -1,0 +1,31 @@
+name: Refactoring
+description: Suggest a focused code-quality or maintainability improvement.
+title: "[Refactor] "
+labels:
+  - refactoring
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Area of the codebase
+      description: Identify the file, component, or behavior involved.
+    validations:
+      required: true
+  - type: textarea
+    id: current-state
+    attributes:
+      label: Current limitation
+      description: Explain the maintenance or design issue without proposing unrelated changes.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed refactoring
+      description: Describe the smallest change that would improve the code.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact and tests

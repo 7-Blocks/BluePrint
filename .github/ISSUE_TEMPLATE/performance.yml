@@ -1,0 +1,35 @@
+name: Performance issue
+description: Report slow or resource-intensive behavior.
+title: "[Performance] "
+labels:
+  - performance
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page or operation
+      description: Where does the performance issue occur?
+    validations:
+      required: true
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: What is slow?
+      description: Describe what you observe and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to...\n2. Perform...\n3. Measure..."
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and measurements
+      description: Browser, operating system, device, and timings if available.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant evidence
+      description: Include safe-to-share screenshots, logs, or a recording.
