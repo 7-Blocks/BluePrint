@@ -1,30 +1,8 @@
-<div align="center">
-  
-# Blueprint
-### Turn Ideas Into Structured Projects.
-
-**An AI-powered project scoping platform that transforms raw ideas into structured requirements, visual project maps, and collaborative development plans.**
-
-[![Website](https://img.shields.io/badge/Website-blueprint.7block.in-6366F1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://blueprint.7block.in/)
-[![Built by 7Blocks](https://img.shields.io/badge/Built%20by-7Blocks-8B5CF6?style=for-the-badge)](https://7block.in/)
-[![Open Source](https://img.shields.io/badge/Contributions-Welcome-16A34A?style=for-the-badge&logo=github)](#-contributing)
-
-**Plan Smarter. Collaborate Better. Build With Clarity.**
-
-</div>
+<img width="4000" height="2250" alt="blueprint" src="https://github.com/user-attachments/assets/4694c2fe-64dc-4587-965c-15b3e64fbbaf" />
 
 ---
 
-<table>
-  <tr>
-    <td width="50%"><img width="1917" height="943" alt="Screenshot 2026-12-12 164057" src="https://github.com/user-attachments/assets/00aca1e2-11a9-4096-b32e-a3944c54984f" /></td>
-    <td width="50%"><img width="1917" height="942" alt="Screenshot 2026-12-12 164132" src="https://github.com/user-attachments/assets/2bae7d0a-a76a-4fbe-982e-0548df3d9194" /></td>
-  </tr>
-</table>
-
----
-
-## 📖 About Blueprint
+## Blueprint
 
 Blueprint is an AI-powered project scoping platform designed to simplify the process of transforming ideas into actionable software project plans.
 
