@@ -36,7 +36,7 @@
 
 <p align="center">
   <a href="https://blueprint.7block.in/">
-    <img src="https://img.shields.io/badge/WEBSITE-blueprint.7block.in-6366F1?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"/>
+    <img src="https://img.shields.io/badge/LIVE-blueprint.7block.in-16A34A?style=flat-square&logo=googlechrome&logoColor=white" alt="Live"/>
   </a>
   &nbsp;
   <a href="#-contributing">
