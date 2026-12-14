@@ -5,6 +5,7 @@ import { LandingNav } from "@/components/landing/nav";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { InteractiveDemo } from "@/components/landing/interactive-demo";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 const STEPS = [
   { num: "01", title: "Describe your idea", desc: "Write what you want to build in plain English. No technical jargon needed." },
@@ -174,17 +175,9 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-7 h-7 rounded-[8px] bg-white flex items-center justify-center">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-                    <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-                    <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-                    <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-                  </svg>
-                </div>
-                <span className="text-[15px] font-semibold text-white">Blueprint</span>
-              </div>
+              <Link href="/" className="inline-flex items-center mb-4">
+                <BrandLogo size="md" />
+              </Link>
               <p className="text-[13px] text-[#555] leading-relaxed">From scattered ideas to crystal-clear project plans.</p>
             </div>
             {[

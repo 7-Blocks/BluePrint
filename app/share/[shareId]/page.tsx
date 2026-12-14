@@ -6,6 +6,7 @@ import { CheckCircle, FileText, Zap, Users, GitBranch } from "lucide-react";
 import { getProjectByShareId } from "@/lib/storage";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import type { Project, CanvasNode, NodeType } from "@/types";
 
 const TYPE_CONFIG: Record<NodeType, { color: string; label: string; icon: React.ElementType }> = {
@@ -47,17 +48,7 @@ export default function SharePage() {
     <div className="min-h-screen bg-[#090909]">
       <div className="border-b border-[#1a1a1a] bg-[#090909]">
         <div className="max-w-[1000px] mx-auto px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-[8px] bg-white flex items-center justify-center">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-              </svg>
-            </div>
-            <span className="text-[14px] font-semibold text-white">Blueprint</span>
-          </div>
+          <BrandLogo size="sm" eager />
           <div className="flex items-center gap-3">
             <StatusBadge status={project.status} />
             <Link href="/signup">
