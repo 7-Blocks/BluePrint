@@ -6,6 +6,7 @@ import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useAppStore } from "@/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { toast } from "sonner";
 
 export default function LoginPage() {
@@ -47,16 +48,8 @@ export default function LoginPage() {
       </div>
       <div className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-[400px]">
-          <div className="flex items-center gap-2 mb-8">
-            <div className="w-8 h-8 rounded-[9px] bg-white flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-                <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-                <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-              </svg>
-            </div>
-            <span className="text-[16px] font-semibold text-white">Blueprint</span>
+          <div className="mb-8">
+            <BrandLogo size="lg" eager />
           </div>
           <h1 className="text-[28px] font-semibold text-white tracking-tight mb-1">Welcome back</h1>
           <p className="text-[15px] text-[#555] mb-8">Sign in to your workspace</p>

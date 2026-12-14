@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LandingNav } from "./nav";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 const footerLinks = [
   { label: "Features", href: "/features" },
@@ -17,16 +18,8 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-[#1a1a1a] px-6 py-12 sm:py-16">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link href="/" className="mb-3 inline-flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-white">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-                  <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-                  <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-                  <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-                </svg>
-              </span>
-              <span className="text-[15px] font-semibold tracking-tight text-white">Blueprint</span>
+            <Link href="/" className="mb-3 inline-flex items-center">
+              <BrandLogo size="md" />
             </Link>
             <p className="max-w-sm text-[13px] leading-relaxed text-[#999]">
               From scattered ideas to clear, collaborative project plans.

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FolderOpen, Settings, User, LogOut, ChevronDown, Plus } from "lucide-react";
 import { useAppStore } from "@/store";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function AppNav() {
   const pathname = usePathname();
@@ -24,16 +25,8 @@ export function AppNav() {
   return (
     <nav className="h-14 bg-[#090909] border-b border-[#1a1a1a] flex items-center px-6 gap-4 sticky top-0 z-40">
       {/* Logo */}
-      <Link href="/" className="flex items-center gap-2 mr-4">
-        <div className="w-7 h-7 rounded-[8px] bg-white flex items-center justify-center">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-            <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-            <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-            <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-          </svg>
-        </div>
-        <span className="text-[15px] font-semibold text-white tracking-tight">Blueprint</span>
+      <Link href="/" className="flex items-center mr-4">
+        <BrandLogo size="md" eager />
       </Link>
 
       {/* Nav links */}

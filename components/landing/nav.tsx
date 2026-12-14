@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
@@ -29,16 +30,8 @@ export function LandingNav() {
     >
       <div className="w-full max-w-[1200px] mx-auto px-6 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-[8px] bg-white flex items-center justify-center">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="2" y="2" width="5" height="5" rx="1" fill="#090909" />
-              <rect x="9" y="2" width="5" height="5" rx="1" fill="#090909" />
-              <rect x="2" y="9" width="5" height="5" rx="1" fill="#090909" />
-              <rect x="9" y="9" width="5" height="5" rx="1" fill="#090909" opacity="0.4" />
-            </svg>
-          </div>
-          <span className="text-[15px] font-semibold text-white tracking-tight">Blueprint</span>
+        <Link href="/" className="flex items-center">
+          <BrandLogo size="md" eager />
         </Link>
 
         {/* Desktop links */}
