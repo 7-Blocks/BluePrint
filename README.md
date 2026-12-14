@@ -1,8 +1,52 @@
-<img width="4000" height="2250" alt="blueprint" src="https://github.com/user-attachments/assets/4694c2fe-64dc-4587-965c-15b3e64fbbaf" />
+<p align="center">
+  <img width="4000" height="2250" alt="blueprint" src="https://github.com/user-attachments/assets/eb779ab5-f9f0-45a1-b779-cbf06ec0c0a7" />
+</p>
 
----
+<p align="center" style="margin-top: 30px;">
+  <!-- Website -->
+  <a href="https://www.7block.in/">
+    <img src="https://img.shields.io/badge/Website-7Blocks-8828CB?style=flat&logo=googlechrome&logoColor=white&labelColor=8828CB" alt="Website"/>
+  </a>
+  &nbsp;&nbsp;
+  <!-- LinkedIn -->
+  <a href="https://www.linkedin.com/company/7blocks">
+    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn Badge"/>
+  </a>
+  &nbsp;&nbsp;
+  <!-- X -->
+  <a href="https://x.com/_7_Blocks">
+    <img src="https://img.shields.io/badge/X-000000?style=flat&logo=x&logoColor=white&labelColor=000000" alt="X"/>
+  </a>
+  &nbsp;&nbsp;
+  <!-- YouTube -->
+  <a href="https://www.youtube.com/@7-Blocks">
+    <img src="https://img.shields.io/badge/YouTube-FF0000?style=flat&logo=youtube&logoColor=white&labelColor=FF0000" alt="YouTube"/>
+  </a>
+  &nbsp;&nbsp;
+  <!-- Instagram -->
+  <a href="https://www.instagram.com/7Block.in">
+    <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat&logo=instagram&logoColor=white&labelColor=E4405F" alt="Instagram"/>
+  </a>
+  &nbsp;&nbsp;
+  <!-- Email -->
+  <a href="mailto:info@7block.in">
+    <img src="https://img.shields.io/badge/Email-EA4335?style=flat&logo=gmail&logoColor=white&labelColor=EA4335" alt="Email"/>
+  </a>
+</p>
 
-## Blueprint
+<p align="center">
+  <a href="https://blueprint.7block.in/">
+    <img src="https://img.shields.io/badge/WEBSITE-blueprint.7block.in-6366F1?style=flat-square&logo=googlechrome&logoColor=white" alt="Website"/>
+  </a>
+  &nbsp;
+  <a href="#-contributing">
+    <img src="https://img.shields.io/badge/CONTRIBUTIONS-WELCOME-16A34A?style=flat-square&logo=github&logoColor=white" alt="Contributions Welcome"/>
+  </a>
+</p>
+
+
+
+# Blueprint
 
 Blueprint is an AI-powered project scoping platform designed to simplify the process of transforming ideas into actionable software project plans.
 
