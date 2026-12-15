@@ -1,7 +1,16 @@
+
 {
-  "name": "Blueprint-app",
-  "version": "0.1.0",
+  "name": "@7-blocks/blueprint",
+  "version": "1.1.0",
+  "description": "BluePrint by 7Blocks",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/7-Blocks/BluePrint.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
