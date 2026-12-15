@@ -27,13 +27,13 @@ export default function LandingPage() {
       <LandingNav />
 
       {/* Hero */}
-      <section className="pt-32 pb-24 px-6">
+      <section className="pt-36 sm:pt-44 pb-16 sm:pb-24 px-4 sm:px-6">
         <div className="max-w-[1200px] mx-auto">
-          <div className="flex flex-col items-center text-center mb-16">
-            <h1 className="text-[56px] sm:text-[72px] lg:text-[88px] font-semibold text-white leading-[0.95] tracking-[-4px] mb-6 max-w-[800px]">
+          <div className="flex flex-col items-center text-center mb-2 sm:mb-4">
+            <h1 className="text-[56px] sm:text-[72px] lg:text-[88px] font-semibold text-white leading-[0.95] tracking-[-4px] mb-6 max-w-[1040px]">
               Turn ideas into projects everyone understands.
             </h1>
-            <p className="text-[18px] text-[#999] leading-relaxed max-w-[520px] mb-10">
+            <p className="text-[18px] text-[#999] leading-relaxed max-w-[680px] mb-10">
               Transform scattered client requirements into beautiful visual project plans. Organize features, connect workflows, and get everyone on the same page.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-3">
