@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { CursorManager } from "@/components/ui/cursor-manager";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="min-h-full flex flex-col bg-[#090909] text-white antialiased">
-        {children}
+        <CursorManager>{children}</CursorManager>
         <Toaster
           theme="dark"
           toastOptions={{

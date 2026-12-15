@@ -52,6 +52,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (any-hover: hover) and (any-pointer: fine) {
+  html[data-cursor-mode],
+  html[data-cursor-mode] body,
+  html[data-cursor-mode] body *,
+  html[data-cursor-mode] body *::before,
+  html[data-cursor-mode] body *::after {
+    cursor: none !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-cursor-mode="paragon"],
+  [data-cursor-mode="paragon"] *,
+  [data-cursor-mode="paragon"] *::before,
+  [data-cursor-mode="paragon"] *::after {
+    cursor: none !important;
+  }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--canvas); }
