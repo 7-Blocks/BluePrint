@@ -1,115 +1,88 @@
-"use client";
-import { useState } from "react";
-import { FileText, Zap, Users, ArrowRight, MessageSquare } from "lucide-react";
+import Image from "next/image";
 
-const PREVIEW_NODES = [
-  { id: "n1", label: "Home", type: "page", x: 40, y: 60, color: "#6a4cf5" },
-  { id: "n2", label: "Login", type: "page", x: 200, y: 30, color: "#6a4cf5" },
-  { id: "n3", label: "Courses", type: "page", x: 200, y: 100, color: "#6a4cf5" },
-  { id: "n4", label: "Auth", type: "feature", x: 360, y: 30, color: "#0099ff" },
-  { id: "n5", label: "Payments", type: "feature", x: 360, y: 100, color: "#0099ff" },
-  { id: "n6", label: "Student", type: "user-role", x: 40, y: 160, color: "#22c55e" },
-];
-
-const PREVIEW_EDGES = [
-  { from: "n1", to: "n2" }, { from: "n1", to: "n3" },
-  { from: "n2", to: "n4" }, { from: "n3", to: "n5" },
-  { from: "n6", to: "n1" },
-];
-
-function getNodeCenter(id: string) {
-  const n = PREVIEW_NODES.find((n) => n.id === id);
-  if (!n) return { x: 0, y: 0 };
-  return { x: n.x + 52, y: n.y + 16 };
-}
-
+/** Responsive MacBook Pro showcase framing the Blueprint Visual Editor screenshot. */
 export function HeroPreview() {
-  const [hovered, setHovered] = useState<string | null>(null);
-
   return (
-    <div className="relative w-full max-w-[680px] mx-auto rounded-[20px] bg-[#141414] border border-[#262626] overflow-hidden shadow-2xl">
-      {/* Editor toolbar */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-[#1a1a1a] bg-[#0f0f0f]">
-        <div className="flex gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-          <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
-          <div className="w-3 h-3 rounded-full bg-[#28c840]" />
-        </div>
-        <div className="flex-1 flex items-center gap-2">
-          <span className="text-[12px] text-[#555] font-medium">EduFlow</span>
-          <span className="text-[#333]">/</span>
-          <span className="text-[12px] text-[#999]">Visual Editor</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
-          <span className="text-[11px] text-[#22c55e]">Saved</span>
-        </div>
-      </div>
+    <div className="relative w-full max-w-[1040px] mx-auto">
+      {/* Subtle ambient glow behind the MacBook */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-6 -top-8 -bottom-4 rounded-full opacity-80 blur-2xl"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 52% at 50% 48%, rgba(106, 76, 245, 0.18), rgba(0, 153, 255, 0.08) 48%, transparent 76%)",
+        }}
+      />
 
-      {/* Canvas area */}
-      <div className="relative h-[260px] overflow-hidden bg-[#090909]"
-        style={{ backgroundImage: "radial-gradient(circle, #1a1a1a 1px, transparent 1px)", backgroundSize: "24px 24px" }}>
-        <svg className="absolute inset-0 w-full h-full pointer-events-none">
-          {PREVIEW_EDGES.map((e, i) => {
-            const from = getNodeCenter(e.from);
-            const to = getNodeCenter(e.to);
-            return (
-              <line key={i} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-                stroke="#262626" strokeWidth="1.5" strokeDasharray="4 3" />
-            );
-          })}
-        </svg>
-
-        {PREVIEW_NODES.map((node) => (
-          <div
-            key={node.id}
-            className="absolute flex items-center gap-2 px-3 py-2 rounded-[10px] border cursor-pointer transition-all duration-150"
-            style={{
-              left: node.x, top: node.y,
-              background: hovered === node.id ? "#1c1c1c" : "#141414",
-              borderColor: hovered === node.id ? node.color + "60" : "#262626",
-              boxShadow: hovered === node.id ? `0 0 0 1px ${node.color}30` : "none",
-            }}
-            onMouseEnter={() => setHovered(node.id)}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <div className="w-2 h-2 rounded-full" style={{ background: node.color }} />
-            <span className="text-[12px] font-medium text-white whitespace-nowrap">{node.label}</span>
-          </div>
-        ))}
-
-        {/* Comment bubble */}
-        <div className="absolute bottom-4 right-4 bg-[#141414] border border-[#262626] rounded-[10px] p-2.5 max-w-[180px]">
-          <div className="flex items-center gap-1.5 mb-1">
-            <div className="w-4 h-4 rounded-full bg-[#6a4cf5] flex items-center justify-center">
-              <span className="text-[8px] font-bold text-white">S</span>
+      {/* Aspect-locked MacBook Pro stage (1536 x 1024) */}
+      <div className="relative w-full aspect-[1536/1024]">
+        {/* Display layer aligned precisely behind the transparent screen cutout */}
+        <div
+          className="absolute z-0 overflow-hidden flex flex-col justify-between bg-[#090909]"
+          style={{
+            left: "9.12%",
+            top: "9.77%",
+            width: "81.77%",
+            height: "76.17%",
+            containerType: "inline-size",
+            backgroundImage:
+              "radial-gradient(ellipse 90% 60% at 50% 0%, rgba(106, 76, 245, 0.16), rgba(9, 9, 9, 0.96) 65%, #090909 100%)",
+          }}
+        >
+          {/* Minimal macOS menu bar flanking the top camera notch */}
+          <div className="flex items-center justify-between px-[2cqw] pt-[0.55cqw] pb-[0.35cqw] text-[0.95cqw] leading-none text-[#888] select-none">
+            <div className="flex items-center gap-[1.2cqw]">
+              <span className="font-semibold text-white/90">Blueprint</span>
+              <span className="hidden sm:inline text-[#666]">File</span>
+              <span className="hidden sm:inline text-[#666]">Edit</span>
+              <span className="hidden sm:inline text-[#666]">View</span>
             </div>
-            <span className="text-[11px] text-[#999]">Sarah Chen</span>
+            <div className="flex items-center gap-[1cqw] text-[#666]">
+              <span className="inline-block w-[0.65cqw] h-[0.65cqw] rounded-full bg-[#22c55e]/80" />
+              <span>Workspace</span>
+            </div>
           </div>
-          <p className="text-[11px] text-white leading-relaxed">Can we add Google login here?</p>
-        </div>
-      </div>
 
-      {/* Bottom status bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#1a1a1a] bg-[#0f0f0f]">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <FileText size={12} className="text-[#555]" />
-            <span className="text-[11px] text-[#555]">9 pages</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Zap size={12} className="text-[#555]" />
-            <span className="text-[11px] text-[#555]">7 features</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Users size={12} className="text-[#555]" />
-            <span className="text-[11px] text-[#555]">3 roles</span>
+          {/* Framed desktop window holding the full Visual Editor screenshot */}
+          <div className="flex-1 flex items-center justify-center px-[1.4cqw] pb-[1.6cqw] pt-[0.3cqw] min-h-0">
+            <div className="w-full rounded-[0.95cqw] border border-[#262626] bg-[#0f0f0f] shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden">
+              {/* Window chrome bar */}
+              <div className="flex items-center justify-between px-[1.3cqw] py-[0.65cqw] bg-[#141414] border-b border-[#1f1f1f]">
+                <div className="flex items-center gap-[0.55cqw]">
+                  <span className="w-[0.82cqw] h-[0.82cqw] rounded-full bg-[#ff5f57]" />
+                  <span className="w-[0.82cqw] h-[0.82cqw] rounded-full bg-[#febc2e]" />
+                  <span className="w-[0.82cqw] h-[0.82cqw] rounded-full bg-[#28c840]" />
+                </div>
+                <div className="px-[1.8cqw] py-[0.28cqw] rounded-[0.45cqw] bg-[#0b0b0b] border border-[#222] text-[0.9cqw] leading-none text-[#777] tracking-tight truncate max-w-[55%]">
+                  blueprint.7block.in/projects/eduflow/editor
+                </div>
+                <div className="w-[3.6cqw]" aria-hidden="true" />
+              </div>
+
+              {/* Editor screenshot fitted without cropping */}
+              <Image
+                src="/screen.png"
+                alt="Blueprint visual project editor showing the EduFlow node canvas"
+                width={1891}
+                height={891}
+                loading="eager"
+                sizes="(max-width: 640px) 82vw, (max-width: 1120px) 78vw, 850px"
+                className="block w-full h-auto select-none"
+              />
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <MessageSquare size={12} className="text-[#0099ff]" />
-          <span className="text-[11px] text-[#0099ff]">3 comments</span>
-        </div>
+
+        {/* MacBook Pro hardware frame layered on top so bezels and notch frame the screen */}
+        <Image
+          src="/Macbook.png"
+          alt="MacBook Pro mockup displaying Blueprint"
+          width={1536}
+          height={1024}
+          loading="eager"
+          sizes="(max-width: 640px) 95vw, (max-width: 1120px) 92vw, 1040px"
+          className="relative z-10 block w-full h-auto pointer-events-none select-none"
+        />
       </div>
     </div>
   );
