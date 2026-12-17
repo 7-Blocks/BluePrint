@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Sparkles, Loader2 } from "lucide-react";
-import { useAppStore } from "@/store";
 import { AppNav } from "@/components/navigation/app-nav";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -11,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type { ProjectType } from "@/types";
 import { generateProjectStructure } from "@/lib/services/ai-service";
+import { projectsApi } from "@/lib/api/client";
 
 const PROJECT_TYPES: { id: ProjectType; label: string; desc: string }[] = [
   { id: "website", label: "Website", desc: "Marketing or informational site" },
@@ -38,7 +38,6 @@ const GENERATION_STEPS = [
 
 export default function NewProjectPage() {
   const router = useRouter();
-  const createProject = useAppStore((s) => s.createProject);
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     name: "", description: "", type: "web-app" as ProjectType,
@@ -58,22 +57,22 @@ export default function NewProjectPage() {
 
   const handleGenerate = async () => {
     setGenerating(true);
-    for (let i = 0; i < GENERATION_STEPS.length; i++) {
-      setGenStep(i);
-      await new Promise((r) => setTimeout(r, 600));
+    try {
+      setGenStep(GENERATION_STEPS.length - 1);
+      const structure = generateProjectStructure(form.idea, form.type);
+      const { project } = await projectsApi.create({
+        name: form.name,
+        description: form.description || form.idea.slice(0, 120),
+        projectType: form.type,
+        nodes: structure.nodes,
+        edges: structure.edges,
+      });
+      toast.success("Project created");
+      router.push(`/projects/${project.id}/editor`);
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "Could not create project");
+      setGenerating(false);
     }
-    const structure = generateProjectStructure(form.idea, form.type);
-    const project = createProject({
-      name: form.name,
-      description: form.description || form.idea.slice(0, 120),
-      type: form.type,
-      audience: form.audience,
-      objective: form.objective,
-      nodes: structure.nodes,
-      edges: structure.edges,
-    });
-    toast.success("Project structure generated!");
-    router.push(`/projects/${project.id}/editor`);
   };
 
   return (
@@ -134,7 +133,7 @@ export default function NewProjectPage() {
         {step === 2 && (
           <div className="animate-fade-in">
             <h1 className="text-[28px] font-semibold text-white tracking-tight mb-1">Describe your idea</h1>
-            <p className="text-[15px] text-[#555] mb-8">Don't worry about technical details. Just explain what you want to build.</p>
+            <p className="text-[15px] text-[#555] mb-8">Don&apos;t worry about technical details. Just explain what you want to build.</p>
             <Textarea
               label="Your project idea"
               placeholder="Describe what you want to build. Don't worry about technical details. Just explain your idea in your own words."

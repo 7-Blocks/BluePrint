@@ -3,54 +3,50 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { FolderOpen, Settings, User, LogOut, ChevronDown, Plus } from "lucide-react";
-import { useAppStore } from "@/store";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { useUser } from "@/lib/api/use-user";
 
 export function AppNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAppStore();
+  const { user, logout } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout();
     router.push("/");
+    router.refresh();
   };
 
-  const navLinks = [
-    { href: "/projects", label: "Projects", icon: FolderOpen },
-  ];
+  const initials = user?.fullName
+    ? user.fullName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
+    : "A";
 
   return (
     <nav className="h-14 bg-[#090909] border-b border-[#1a1a1a] flex items-center px-6 gap-4 sticky top-0 z-40">
-      {/* Logo */}
       <Link href="/" className="flex items-center mr-4">
         <BrandLogo size="md" eager />
       </Link>
 
-      {/* Nav links */}
       <div className="flex items-center gap-1">
-        {navLinks.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors",
-              pathname.startsWith(href)
-                ? "bg-[#141414] text-white"
-                : "text-[#555] hover:text-white hover:bg-[#141414]"
-            )}
-          >
-            <Icon size={14} />
-            {label}
-          </Link>
-        ))}
+        <Link
+          href="/projects"
+          className={cn(
+            "flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors",
+            pathname.startsWith("/projects")
+              ? "bg-[#141414] text-white"
+              : "text-[#555] hover:text-white hover:bg-[#141414]"
+          )}
+        >
+          <FolderOpen size={14} />
+          Projects
+        </Link>
       </div>
 
       <div className="flex-1" />
 
-      {/* New project */}
       <Link href="/projects/new">
         <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-black text-[13px] font-medium hover:bg-white/90 transition-colors">
           <Plus size={14} />
@@ -58,7 +54,6 @@ export function AppNav() {
         </button>
       </Link>
 
-      {/* User menu */}
       <div className="relative">
         <button
           className="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-[#141414] transition-colors"
@@ -66,10 +61,14 @@ export function AppNav() {
           aria-expanded={menuOpen}
           aria-label="User menu"
         >
-          <div className="w-7 h-7 rounded-full bg-[#6a4cf5] flex items-center justify-center text-[12px] font-semibold text-white">
-            {user?.name?.[0]?.toUpperCase() || "A"}
-          </div>
-          <span className="text-[13px] text-[#999] hidden sm:block">{user?.name || "Account"}</span>
+          {user?.avatarUrl ? (
+            <img src={user.avatarUrl} alt={user.fullName} className="w-7 h-7 rounded-full object-cover" />
+          ) : (
+            <div className="w-7 h-7 rounded-full bg-[#6a4cf5] flex items-center justify-center text-[12px] font-semibold text-white">
+              {initials}
+            </div>
+          )}
+          <span className="text-[13px] text-[#999] hidden sm:block">{user?.fullName || "Account"}</span>
           <ChevronDown size={12} className="text-[#555]" />
         </button>
 
@@ -78,7 +77,7 @@ export function AppNav() {
             <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
             <div className="absolute right-0 top-full mt-2 w-48 bg-[#141414] border border-[#262626] rounded-[15px] overflow-hidden z-50 shadow-xl">
               <div className="px-4 py-3 border-b border-[#1a1a1a]">
-                <p className="text-[13px] font-medium text-white truncate">{user?.name}</p>
+                <p className="text-[13px] font-medium text-white truncate">{user?.fullName}</p>
                 <p className="text-[12px] text-[#555] truncate">{user?.email}</p>
               </div>
               <div className="p-1">

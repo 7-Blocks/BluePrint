@@ -3,12 +3,14 @@ import Link from "next/link";
 import { ArrowLeft, Undo2, Redo2, ZoomIn, ZoomOut, Maximize2, Eye, Share2, CheckCircle, Save, AlertCircle, Loader2, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
+import { PresenceAvatars } from "@/components/editor/presence-avatars";
+import type { CollabUser } from "@/lib/collab/use-collaboration";
 
 
 interface ToolbarProps {
   projectId: string;
   projectName: string;
-  saveStatus: "saved" | "saving" | "unsaved" | "error";
+  saveStatus: "saved" | "saving" | "unsaved" | "error" | "connecting" | "reconnecting" | "syncing";
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -17,6 +19,9 @@ interface ToolbarProps {
   onZoomOut: () => void;
   onFitView: () => void;
   onShare: () => void;
+  participants: CollabUser[];
+  currentUserId?: string;
+  connected: boolean;
 }
 
 const SAVE_ICONS = {
@@ -31,11 +36,25 @@ const SAVE_LABELS = {
   saving: "Saving...",
   unsaved: "Unsaved changes",
   error: "Save failed",
+  connecting: "Connecting...",
+  reconnecting: "Reconnecting...",
+  syncing: "Syncing...",
+};
+
+const SAVE_STATUS = {
+  saved: SAVE_ICONS.saved,
+  saving: SAVE_ICONS.saving,
+  unsaved: SAVE_ICONS.unsaved,
+  error: SAVE_ICONS.error,
+  connecting: <Loader2 size={13} className="text-[#0099ff] animate-spin" />,
+  reconnecting: <Loader2 size={13} className="text-[#ff7a3d] animate-spin" />,
+  syncing: <Loader2 size={13} className="text-[#0099ff] animate-spin" />,
 };
 
 export function EditorToolbar({
   projectId, projectName, saveStatus, canUndo, canRedo,
   onUndo, onRedo, onZoomIn, onZoomOut, onFitView, onShare,
+  participants, currentUserId, connected,
 }: ToolbarProps) {
   return (
     <div className="h-12 bg-[#0f0f0f] border-b border-[#1a1a1a] flex items-center px-4 gap-3 flex-shrink-0">
@@ -96,9 +115,12 @@ export function EditorToolbar({
 
       <div className="flex-1" />
 
+      <PresenceAvatars users={participants} currentUserId={currentUserId} connected={connected} />
+      <div className="w-px h-5 bg-[#1a1a1a] mx-1" />
+
       {/* Save status */}
       <div className="flex items-center gap-1.5">
-        {SAVE_ICONS[saveStatus]}
+        {SAVE_STATUS[saveStatus]}
         <span className="text-[12px] text-[#555]">{SAVE_LABELS[saveStatus]}</span>
       </div>
 

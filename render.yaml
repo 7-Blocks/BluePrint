@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: blueprint-collaboration
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./collab-server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: COLLAB_ALLOWED_ORIGINS
+        sync: false
