@@ -1,12 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft, Check } from "lucide-react";
-import { useAppStore } from "@/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -18,12 +17,11 @@ const ACCOUNT_TYPES = [
 ] as const;
 
 export default function SignupPage() {
-  const router = useRouter();
-  const login = useAppStore((s) => s.login);
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [accountType, setAccountType] = useState<string>("freelancer");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -44,11 +42,44 @@ export default function SignupPage() {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    login(form.email, form.name);
-    toast.success("Account created! Welcome to Blueprint.");
-    router.push("/projects");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signUp({
+        email: form.email,
+        password: form.password,
+        options: {
+          data: { full_name: form.name, account_type: accountType },
+          emailRedirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setDone(true);
+    } catch {
+      toast.error("Unable to create your account. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (done) {
+    return (
+      <div className="min-h-screen bg-[#090909] flex items-center justify-center px-6">
+        <div className="w-full max-w-[400px] text-center">
+          <div className="w-16 h-16 rounded-full bg-[#22c55e]/10 flex items-center justify-center mx-auto mb-6">
+            <Check size={28} className="text-[#22c55e]" />
+          </div>
+          <h1 className="text-[24px] font-semibold text-white mb-2">Check your email</h1>
+          <p className="text-[15px] text-[#555] mb-6">
+            We sent a confirmation link to <span className="text-white">{form.email}</span>. Click it to activate your account.
+          </p>
+          <Link href="/login" className="text-[#0099ff] text-[14px] hover:underline">Back to sign in</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#090909] flex flex-col">

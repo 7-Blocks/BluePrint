@@ -1,6 +1,7 @@
 "use client";
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
+import type { CollabUser } from "@/lib/collab/use-collaboration";
 import { FileText, Zap, Users, Plug, GitBranch, GraduationCap, BookOpen, Shield, ShoppingCart, CreditCard, Bell, Search, Upload, MessageSquare, Star, BarChart } from "lucide-react";
 import type { NodeType } from "@/types";
 import { cn } from "@/lib/utils";
@@ -18,7 +19,11 @@ const TYPE_CONFIG: Record<NodeType, { color: string; bg: string; border: string;
   workflow: { color: "#e879f9", bg: "rgba(212,77,240,0.08)", border: "rgba(212,77,240,0.25)", defaultIcon: GitBranch },
 };
 
-function BaseNode({ data, selected, type }: NodeProps) {
+// Injected via context from editor — keyed by nodeId
+export let collabAwareness: CollabUser[] = [];
+export function setCollabAwareness(users: CollabUser[]) { collabAwareness = users; }
+
+function BaseNode({ data, selected, type, id }: NodeProps) {
   const nodeType = (type as NodeType) || "page";
   const config = TYPE_CONFIG[nodeType] || TYPE_CONFIG.page;
   const d = data as Record<string, unknown>;
@@ -30,15 +35,30 @@ function BaseNode({ data, selected, type }: NodeProps) {
   const icon = d.icon as string | undefined;
   const IconComponent = (icon && ICON_MAP[icon]) || config.defaultIcon;
 
+  const remoteSelectors = collabAwareness.filter((u) => u.selectedNodeId === id);
+
   return (
     <div
       className="relative min-w-[160px] max-w-[200px] rounded-[12px] border transition-all duration-150 cursor-pointer hover:shadow-lg"
       style={{
         background: selected ? config.bg : "#141414",
-        borderColor: selected ? config.color : "#262626",
-        boxShadow: selected ? `0 0 0 1px ${config.color}40, 0 4px 20px ${config.color}15` : "none",
+        borderColor: selected ? config.color : remoteSelectors.length > 0 ? remoteSelectors[0].color : "#262626",
+        boxShadow: selected
+          ? `0 0 0 1px ${config.color}40, 0 4px 20px ${config.color}15`
+          : remoteSelectors.length > 0
+          ? `0 0 0 2px ${remoteSelectors[0].color}60`
+          : "none",
       }}
     >
+      {remoteSelectors.length > 0 && (
+        <div className="absolute -top-5 left-0 flex gap-1 pointer-events-none">
+          {remoteSelectors.map((u) => (
+            <span key={u.id} className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full text-white" style={{ background: u.color }}>
+              {u.name.split(" ")[0]}
+            </span>
+          ))}
+        </div>
+      )}
       <Handle type="target" position={Position.Top} className="!w-2 !h-2 !bg-[#262626] !border-[#333]" />
       <Handle type="source" position={Position.Bottom} className="!w-2 !h-2 !bg-[#262626] !border-[#333]" />
       <Handle type="target" position={Position.Left} className="!w-2 !h-2 !bg-[#262626] !border-[#333]" />

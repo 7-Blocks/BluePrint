@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  supabaseId String  @unique
+  fullName  String
+  email     String   @unique
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownedProjects    Project[]         @relation("ProjectOwner")
+  memberships      ProjectMember[]
+  sentInvitations  ProjectInvitation[] @relation("InvitedBy")
+  revisions        ProjectRevision[]
+  activityLogs     ActivityLog[]
+  comments         Comment[]
+  commentReplies   CommentReply[]
+  notifications    Notification[]
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  name           String
+  description    String        @default("")
+  projectType    String        @default("web-app")
+  ownerId        String
+  status         String        @default("draft")
+  visibility     String        @default("private")
+  shareId        String        @unique @default(cuid())
+  lastModifiedBy String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  owner       User              @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     ProjectMember[]
+  nodes       ProjectNode[]
+  edges       ProjectEdge[]
+  invitations ProjectInvitation[]
+  revisions   ProjectRevision[]
+  activityLogs ActivityLog[]
+  comments    Comment[]
+  collab      CollabDocument?
+  notifications Notification[]
+
+  @@index([ownerId])
+  @@index([shareId])
+}
+
+model ProjectMember {
+  id               String   @id @default(cuid())
+  projectId        String
+  userId           String
+  role             String   @default("viewer")
+  invitationStatus String   @default("accepted")
+  invitedBy        String?
+  joinedAt         DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+}
+
+model ProjectNode {
+  id        String   @id @default(cuid())
+  projectId String
+  nodeType  String
+  positionX Float    @default(0)
+  positionY Float    @default(0)
+  nodeData  Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceEdges  ProjectEdge[] @relation("SourceNode")
+  targetEdges  ProjectEdge[] @relation("TargetNode")
+
+  @@index([projectId])
+}
+
+model ProjectEdge {
+  id           String   @id @default(cuid())
+  projectId    String
+  sourceNodeId String
+  targetNodeId String
+  edgeData     Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceNode ProjectNode @relation("SourceNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNode ProjectNode @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model ProjectInvitation {
+  id              String    @id @default(cuid())
+  projectId       String
+  invitedEmail    String
+  role            String    @default("viewer")
+  invitationToken String    @unique @default(cuid())
+  invitedById     String
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  invitedBy User    @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, invitedEmail])
+  @@index([invitationToken])
+  @@index([projectId])
+}
+
+model ProjectRevision {
+  id             String   @id @default(cuid())
+  projectId      String
+  revisionNumber Int
+  snapshot       Json
+  createdById    String
+  description    String   @default("")
+  createdAt      DateTime @default(now())
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User    @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@unique([projectId, revisionNumber])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  projectId  String
+  userId     String
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([userId])
+}
+
+model CollabDocument {
+  id              String   @id @default(cuid())
+  projectId       String   @unique
+  documentState   Bytes?
+  documentVersion Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  projectId String
+  nodeId    String?
+  authorId  String
+  content   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies CommentReply[]
+
+  @@index([projectId])
+  @@index([nodeId])
+}
+
+model CommentReply {
+  id        String   @id @default(cuid())
+  commentId String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String?
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
