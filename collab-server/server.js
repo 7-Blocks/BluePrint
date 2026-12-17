@@ -15,7 +15,7 @@ function colorForUser(id) {
   return CURSOR_COLORS[Math.abs(hash) % CURSOR_COLORS.length];
 }
 
-const server = Server.configure({
+const server = new Server({
   port,
   name: "blueprint-collab",
 
