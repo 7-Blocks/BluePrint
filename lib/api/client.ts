@@ -113,7 +113,7 @@ export const invitationsApi = {
   send: (projectId: string, email: string, role: string) =>
     apiFetch<{ invitation: ApiInvitation; inviteUrl: string; emailSent: boolean }>(`/api/projects/${projectId}/invitations`, { method: "POST", body: JSON.stringify({ email, role }) }),
   revoke: (invitationId: string) =>
-    apiFetch<{ success: boolean }>(`/api/invitations/${invitationId}/revoke`, { method: "POST" }),
+    apiFetch<{ success: boolean }>(`/api/project-invitations/${invitationId}/revoke`, { method: "POST" }),
   get: (token: string) =>
     apiFetch<{ invitation: ApiInvitation & { project: { id: string; name: string; description: string }; invitedBy: { fullName: string; avatarUrl: string | null } } }>(`/api/invitations/${token}`),
   accept: (token: string) =>
