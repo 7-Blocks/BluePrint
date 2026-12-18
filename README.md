@@ -316,19 +316,3 @@ Please refer to the repository's `LICENSE` file for licensing information and ap
 **We Make Software That Solves Pain Points.**
 
 🌐 [Website](https://7block.in/) · 💻 [GitHub](https://github.com/7-Blocks) · 🚀 [Blueprint](https://blueprint.7block.in/)
-
-## Backend and collaboration setup
-
-The application uses Supabase Auth for identity, PostgreSQL through Prisma for durable project data, and a separate Hocuspocus process for Yjs WebSocket sessions. Copy `.env.example` to `.env.local`, configure a Supabase project and PostgreSQL connection, then apply the schema with `npx prisma migrate deploy` and generate the client with `npx prisma generate`. Supabase email confirmation and Google OAuth providers must be enabled in the Supabase dashboard if those flows are used.
-
-For Google OAuth, add this Supabase callback to the Google Cloud OAuth client's **Authorized redirect URIs** and enter the Google client ID and secret under Supabase **Authentication → Providers → Google**:
-
-`https://fpktpvljmzwohpdgjlxz.supabase.co/auth/v1/callback`
-
-Set Supabase **Authentication → URL Configuration → Site URL** to the production app origin. Add `http://localhost:3000/**` and `https://your-production-domain/**` to **Redirect URLs**. The app's email-confirmation and Google flows return to `/api/auth/callback`, password recovery returns to `/reset-password`, and the Google callback carries a validated `next` query parameter. Add a constrained Vercel preview pattern only if preview deployments need sign-in. The Google redirect URI above and the app callback URL serve different steps in the OAuth flow.
-
-Run the web application with `npm run dev`. The standalone collaboration image and Render service definition are in `collab-server/Dockerfile` and `render.yaml`; create a Render Blueprint from the repository and enter the prompted PostgreSQL, Supabase, and allowed-origin values. Render's deployed hostname is the WebSocket host, using `wss://`. Set `NEXT_PUBLIC_COLLAB_URL` to that address in the Vercel environment and redeploy the web app. For local collaboration, run the service from `collab-server` with `npm install` followed by `npm run dev`, using `collab-server/.env`. Keep the Supabase service role key only in server-side environments.
-
-Prisma does not read Next.js `.env.local` automatically. After filling `.env.local`, use `npm run db:deploy` to load it and apply migrations; use `npm run db:generate` to regenerate the client.
-
-Yjs documents are stored in PostgreSQL, with IndexedDB used as an offline client cache. Hocuspocus rejects unauthenticated users and applies read-only connections to viewer and client roles. Invitation delivery uses Resend when `RESEND_API_KEY` and `EMAIL_FROM` are configured on the Next.js server; otherwise the invite link is returned for manual sharing. Verify the sender domain with Resend before enabling delivery. Configure the database and Supabase credentials before treating backend features as deployed.
