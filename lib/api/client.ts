@@ -1,3 +1,11 @@
+import type {
+  RecentProjectSummary,
+  UpdateMeInput,
+  UserProfileDetails,
+  UserSettings,
+  UserStats,
+} from "@/lib/profile-settings";
+
 // Typed client-side wrappers for all backend API routes.
 
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -21,8 +29,20 @@ export type DbUser = {
   updatedAt: string;
 };
 
+export type MeResponse = {
+  user: DbUser;
+  profile: UserProfileDetails;
+  settings: UserSettings;
+  stats: UserStats;
+  recentProjects: RecentProjectSummary[];
+  authProvider: string;
+  emailConfirmedAt: string | null;
+};
+
 export const authApi = {
-  me: () => apiFetch<{ user: DbUser }>("/api/auth/me"),
+  me: () => apiFetch<MeResponse>("/api/auth/me"),
+  updateMe: (data: UpdateMeInput) =>
+    apiFetch<MeResponse>("/api/auth/me", { method: "PATCH", body: JSON.stringify(data) }),
   logout: () => apiFetch<{ success: boolean }>("/api/auth/logout", { method: "POST" }),
 };
 
