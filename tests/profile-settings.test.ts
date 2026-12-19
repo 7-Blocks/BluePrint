@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_USER_SETTINGS,
+  createDefaultLocalPreviewSnapshot,
   extractProfileAndSettings,
   getInitials,
   isSafeHttpUrl,
   mergeUserMetadata,
   slugifyWorkspace,
+  updateLocalPreviewSnapshot,
   updateMeSchema,
 } from "../lib/profile-settings";
 
@@ -101,5 +103,21 @@ describe("profile-settings helpers", () => {
       settings: { workspace: { slug: "Invalid Slug!" } },
     });
     expect(badSlug.success).toBe(false);
+  });
+
+  it("creates and updates local preview snapshots safely", () => {
+    const initial = createDefaultLocalPreviewSnapshot();
+    expect(initial.user.fullName).toBe("Alex Rivera");
+    expect(initial.recentProjects.length).toBeGreaterThan(0);
+
+    const updated = updateLocalPreviewSnapshot({
+      fullName: "Radha Dintyala",
+      profile: { organization: "7Blocks", location: "Hyderabad" },
+      settings: { appearance: { theme: "oled" } },
+    });
+    expect(updated.user.fullName).toBe("Radha Dintyala");
+    expect(updated.profile.organization).toBe("7Blocks");
+    expect(updated.profile.location).toBe("Hyderabad");
+    expect(updated.settings.appearance.theme).toBe("oled");
   });
 });

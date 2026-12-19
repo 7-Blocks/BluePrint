@@ -1,13 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { DbUser, MeResponse } from "@/lib/api/client";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authApi, type DbUser, type MeResponse } from "@/lib/api/client";
 import {
   DEFAULT_PROFILE_DETAILS,
   DEFAULT_USER_SETTINGS,
+  loadLocalPreviewSnapshot,
   loadLocalSettings,
   saveLocalSettings,
+  updateLocalPreviewSnapshot,
   type RecentProjectSummary,
+  type UpdateMeInput,
   type UserProfileDetails,
   type UserSettings,
   type UserStats,
@@ -23,6 +26,7 @@ export function notifyUserUpdated(payload?: MeResponse) {
 }
 
 export function useUser() {
+  const supabaseReady = isSupabaseConfigured();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfileDetails>(DEFAULT_PROFILE_DETAILS);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_USER_SETTINGS);
@@ -53,6 +57,12 @@ export function useUser() {
 
   const fetchMe = useCallback(async () => {
     setError(null);
+    if (!isSupabaseConfigured()) {
+      const snapshot = loadLocalPreviewSnapshot();
+      applyMeResponse(snapshot);
+      return snapshot;
+    }
+
     try {
       const res = await fetch("/api/auth/me");
       if (!res.ok) {
@@ -70,24 +80,46 @@ export function useUser() {
   }, [applyMeResponse]);
 
   useEffect(() => {
+    let active = true;
+
+    if (!isSupabaseConfigured()) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        applyMeResponse(loadLocalPreviewSnapshot());
+        setLoading(false);
+      });
+
+      const handleLocalUpdate = (event: Event) => {
+        const custom = event as CustomEvent<MeResponse | undefined>;
+        if (custom.detail) applyMeResponse(custom.detail);
+        else applyMeResponse(loadLocalPreviewSnapshot());
+      };
+
+      window.addEventListener(USER_UPDATED_EVENT, handleLocalUpdate);
+      return () => {
+        active = false;
+        window.removeEventListener(USER_UPDATED_EVENT, handleLocalUpdate);
+      };
+    }
+
     const supabase = createClient();
 
     async function load() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         const cachedSettings = loadLocalSettings();
-        if (cachedSettings) {
+        if (cachedSettings && active) {
           setSettings(cachedSettings);
         }
         if (!session) {
-          setLoading(false);
+          if (active) setLoading(false);
           return;
         }
         await fetchMe();
       } catch {
-        setError("Unable to verify active session");
+        if (active) setError("Unable to verify active session");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
@@ -119,12 +151,33 @@ export function useUser() {
     window.addEventListener(USER_UPDATED_EVENT, handleUserUpdated);
 
     return () => {
+      active = false;
       subscription.unsubscribe();
       window.removeEventListener(USER_UPDATED_EVENT, handleUserUpdated);
     };
   }, [applyMeResponse, fetchMe]);
 
+  const updateAccount = useCallback(
+    async (patch: UpdateMeInput): Promise<MeResponse> => {
+      if (!isSupabaseConfigured()) {
+        const updated = updateLocalPreviewSnapshot(patch);
+        applyMeResponse(updated);
+        notifyUserUpdated(updated);
+        return updated;
+      }
+      const updated = await authApi.updateMe(patch);
+      applyMeResponse(updated);
+      notifyUserUpdated(updated);
+      return updated;
+    },
+    [applyMeResponse]
+  );
+
   const logout = async () => {
+    if (!isSupabaseConfigured()) {
+      setUser(null);
+      return;
+    }
     const supabase = createClient();
     await fetch("/api/auth/logout", { method: "POST" });
     await supabase.auth.signOut();
@@ -139,9 +192,11 @@ export function useUser() {
     recentProjects,
     authProvider,
     emailConfirmedAt,
+    isLocalPreview: !supabaseReady,
     loading,
     error,
     refresh: fetchMe,
+    updateAccount,
     logout,
   };
 }

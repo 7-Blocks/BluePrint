@@ -22,8 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { authApi } from "@/lib/api/client";
-import { notifyUserUpdated, useUser } from "@/lib/api/use-user";
+import { useUser } from "@/lib/api/use-user";
 import {
   ACCOUNT_TYPES,
   isSafeHttpUrl,
@@ -62,7 +61,18 @@ function normalizeStatus(status: string): ProjectStatus {
 }
 
 export default function ProfilePage() {
-  const { user, profile, stats, recentProjects, emailConfirmedAt, loading, error, refresh } = useUser();
+  const {
+    user,
+    profile,
+    stats,
+    recentProjects,
+    emailConfirmedAt,
+    isLocalPreview,
+    loading,
+    error,
+    refresh,
+    updateAccount,
+  } = useUser();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,7 +136,7 @@ export default function ProfilePage() {
 
     setSaving(true);
     try {
-      const updated = await authApi.updateMe({
+      await updateAccount({
         fullName: fullName.trim(),
         avatarUrl: avatarUrl.trim() || null,
         profile: {
@@ -138,7 +148,6 @@ export default function ProfilePage() {
           bio: bio.trim(),
         },
       });
-      notifyUserUpdated(updated);
       setEditing(false);
       toast.success("Profile updated");
     } catch (cause) {
@@ -202,6 +211,15 @@ export default function ProfilePage() {
           </div>
         ) : (
           <div className="space-y-6">
+            {isLocalPreview && (
+              <div className="rounded-[14px] bg-[#141414] border border-[#0099ff]/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px]">
+                <p className="text-[#999]">
+                  <span className="text-white font-medium">Local preview mode</span> — Supabase is not configured in{" "}
+                  <code className="text-[#0099ff]">.env.local</code>. Edits are saved to browser storage.
+                </p>
+              </div>
+            )}
+
             {/* Identity Card */}
             <section className="bg-[#141414] border border-[#262626] rounded-[20px] overflow-hidden">
               <div className="h-24 bg-gradient-to-r from-[#6a4cf5]/30 via-[#0099ff]/20 to-[#d44df0]/25 border-b border-[#262626]" />

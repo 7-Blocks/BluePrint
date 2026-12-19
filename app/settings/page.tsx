@@ -24,13 +24,12 @@ import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import {
-  authApi,
   notificationsApi,
   type ApiNotification,
   type DbUser,
 } from "@/lib/api/client";
-import { notifyUserUpdated, useUser } from "@/lib/api/use-user";
-import { createClient } from "@/lib/supabase/client";
+import { useUser } from "@/lib/api/use-user";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   ACCOUNT_TYPES,
   DEFAULT_USER_SETTINGS,
@@ -45,6 +44,7 @@ import {
   type DefaultVisibility,
   type EditorSettings,
   type NotificationSettings,
+  type UpdateMeInput,
   type UserProfileDetails,
   type UserSettings,
   type UserStats,
@@ -145,6 +145,8 @@ interface SettingsWorkspaceBodyProps {
   stats: UserStats;
   authProvider: string;
   emailConfirmedAt: string | null;
+  isLocalPreview: boolean;
+  onUpdateAccount: (patch: UpdateMeInput) => Promise<unknown>;
   onRefresh: () => Promise<unknown>;
   onLogout: () => Promise<void>;
 }
@@ -158,6 +160,8 @@ function SettingsWorkspaceBody({
   stats,
   authProvider,
   emailConfirmedAt,
+  isLocalPreview,
+  onUpdateAccount,
   onRefresh,
   onLogout,
 }: SettingsWorkspaceBodyProps) {
@@ -210,6 +214,40 @@ function SettingsWorkspaceBody({
   useEffect(() => {
     if (section !== "notifications") return;
     let cancelled = false;
+    if (isLocalPreview) {
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        setRecentNotifications([
+          {
+            id: "preview-notif-1",
+            userId: user.id,
+            projectId: "proj-1",
+            type: "comment",
+            title: "New feedback on EduFlow Learning Platform",
+            body: "Maya left a comment on the Course Checkout workflow node.",
+            read: false,
+            metadata: {},
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: "preview-notif-2",
+            userId: user.id,
+            projectId: "proj-2",
+            type: "approval",
+            title: "MarketHub scope approved",
+            body: "All client stakeholders approved revision v1.4.",
+            read: true,
+            metadata: {},
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+        setInboxLoaded(true);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     notificationsApi
       .list()
       .then(({ notifications: items }) => {
@@ -224,7 +262,7 @@ function SettingsWorkspaceBody({
     return () => {
       cancelled = true;
     };
-  }, [section]);
+  }, [section, isLocalPreview, user.id]);
 
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,14 +272,13 @@ function SettingsWorkspaceBody({
     }
     setSavingAccount(true);
     try {
-      const updated = await authApi.updateMe({
+      await onUpdateAccount({
         fullName: fullName.trim(),
         profile: {
           accountType,
           organization: organization.trim(),
         },
       });
-      notifyUserUpdated(updated);
       toast.success("Account details updated");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Failed to update account");
@@ -259,6 +296,10 @@ function SettingsWorkspaceBody({
     }
     if (trimmed === user.email) {
       toast.info("This is already your current email address");
+      return;
+    }
+    if (!isSupabaseConfigured()) {
+      toast.info("Configure Supabase in .env.local to change your account email.");
       return;
     }
     setSavingEmail(true);
@@ -287,7 +328,7 @@ function SettingsWorkspaceBody({
     }
     setSavingWorkspace(true);
     try {
-      const updated = await authApi.updateMe({
+      await onUpdateAccount({
         settings: {
           workspace: {
             name: trimmedName,
@@ -299,7 +340,6 @@ function SettingsWorkspaceBody({
       });
       setWorkspaceSlug(cleanSlug);
       setSlugEdited(false);
-      notifyUserUpdated(updated);
       toast.success("Workspace preferences saved");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Failed to save workspace settings");
@@ -311,11 +351,10 @@ function SettingsWorkspaceBody({
   const handleSaveAppearance = async () => {
     setSavingAppearance(true);
     try {
-      const updated = await authApi.updateMe({
+      await onUpdateAccount({
         settings: { appearance, editor },
       });
-      saveLocalSettings(updated.settings);
-      notifyUserUpdated(updated);
+      saveLocalSettings({ ...settings, appearance, editor });
       toast.success("Appearance and editor preferences saved");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Failed to save appearance settings");
@@ -327,10 +366,9 @@ function SettingsWorkspaceBody({
   const handleSaveNotifications = async () => {
     setSavingNotifications(true);
     try {
-      const updated = await authApi.updateMe({
+      await onUpdateAccount({
         settings: { notifications },
       });
-      notifyUserUpdated(updated);
       toast.success("Notification preferences saved");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Failed to save notification preferences");
@@ -340,6 +378,11 @@ function SettingsWorkspaceBody({
   };
 
   const handleMarkNotificationRead = async (id: string) => {
+    if (isLocalPreview) {
+      setRecentNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+      toast.success("Notification marked as read");
+      return;
+    }
     try {
       await notificationsApi.markRead(id);
       setRecentNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
@@ -357,6 +400,10 @@ function SettingsWorkspaceBody({
     }
     if (newPassword !== confirmPassword) {
       toast.error("Passwords do not match");
+      return;
+    }
+    if (!isSupabaseConfigured()) {
+      toast.info("Configure Supabase in .env.local to update your password.");
       return;
     }
     setSavingPassword(true);
@@ -381,8 +428,7 @@ function SettingsWorkspaceBody({
     setResettingPrefs(true);
     try {
       clearLocalSettings();
-      const updated = await authApi.updateMe({ settings: DEFAULT_USER_SETTINGS });
-      notifyUserUpdated(updated);
+      await onUpdateAccount({ settings: DEFAULT_USER_SETTINGS });
       setResetModalOpen(false);
       toast.success("Preferences reset to defaults");
     } catch (cause) {
@@ -1016,9 +1062,11 @@ function SettingsPageContent() {
     stats,
     authProvider,
     emailConfirmedAt,
+    isLocalPreview,
     loading,
     error,
     refresh,
+    updateAccount,
     logout,
   } = useUser();
 
@@ -1076,19 +1124,29 @@ function SettingsPageContent() {
             </div>
           </div>
         ) : (
-          <SettingsWorkspaceBody
-            key={`${user.id}-${user.updatedAt}-${settings.workspace.slug}-${settings.appearance.theme}`}
-            section={section}
-            onSwitchSection={switchSection}
-            user={user}
-            profile={profile}
-            settings={settings}
-            stats={stats}
-            authProvider={authProvider}
-            emailConfirmedAt={emailConfirmedAt}
-            onRefresh={refresh}
-            onLogout={logout}
-          />
+          <div className="space-y-6">
+            {isLocalPreview && (
+              <div className="rounded-[14px] bg-[#141414] border border-[#0099ff]/25 px-4 py-3 text-[13px] text-[#999]">
+                <span className="text-white font-medium">Local preview mode</span> — Supabase is not configured in{" "}
+                <code className="text-[#0099ff]">.env.local</code>. Settings are saved to browser storage.
+              </div>
+            )}
+            <SettingsWorkspaceBody
+              key={`${user.id}-${user.updatedAt}-${settings.workspace.slug}-${settings.appearance.theme}`}
+              section={section}
+              onSwitchSection={switchSection}
+              user={user}
+              profile={profile}
+              settings={settings}
+              stats={stats}
+              authProvider={authProvider}
+              emailConfirmedAt={emailConfirmedAt}
+              isLocalPreview={isLocalPreview}
+              onUpdateAccount={updateAccount}
+              onRefresh={refresh}
+              onLogout={logout}
+            />
+          </div>
         )}
       </main>
     </div>

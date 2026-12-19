@@ -399,3 +399,144 @@ export function clearLocalSettings(): void {
     // Ignore storage errors.
   }
 }
+
+export interface LocalPreviewSnapshot {
+  user: {
+    id: string;
+    supabaseId: string;
+    fullName: string;
+    email: string;
+    avatarUrl: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  profile: UserProfileDetails;
+  settings: UserSettings;
+  stats: UserStats;
+  recentProjects: RecentProjectSummary[];
+  authProvider: string;
+  emailConfirmedAt: string | null;
+}
+
+const LOCAL_PREVIEW_ME_KEY = "blueprint_local_preview_me";
+
+export function createDefaultLocalPreviewSnapshot(): LocalPreviewSnapshot {
+  const now = new Date().toISOString();
+  return {
+    user: {
+      id: "preview-user-1",
+      supabaseId: "preview-supabase-1",
+      fullName: "Alex Rivera",
+      email: "alex@blueprint.dev",
+      avatarUrl: null,
+      createdAt: "2026-10-12T09:00:00.000Z",
+      updatedAt: now,
+    },
+    profile: {
+      accountType: "freelancer",
+      roleTitle: "Product Architect",
+      organization: "Rivera Studio",
+      bio: "Designing clear visual architecture specs, user journeys, and collaborative project scopes.",
+      location: "San Francisco, CA",
+      website: "https://blueprint.7block.in",
+    },
+    settings: {
+      ...DEFAULT_USER_SETTINGS,
+      workspace: {
+        name: "Rivera Studio",
+        slug: "rivera-studio",
+        defaultProjectType: "web-app",
+        defaultVisibility: "private",
+      },
+    },
+    stats: {
+      ownedProjects: 3,
+      collaborations: 2,
+      revisions: 14,
+      unreadNotifications: 2,
+    },
+    recentProjects: [
+      {
+        id: "proj-1",
+        name: "EduFlow Learning Platform",
+        status: "in-review",
+        projectType: "web-app",
+        updatedAt: now,
+      },
+      {
+        id: "proj-2",
+        name: "MarketHub Service Booking",
+        status: "approved",
+        projectType: "ecommerce",
+        updatedAt: "2026-12-10T14:30:00.000Z",
+      },
+      {
+        id: "proj-3",
+        name: "Pulse Client Portal",
+        status: "draft",
+        projectType: "saas",
+        updatedAt: "2026-12-04T11:15:00.000Z",
+      },
+    ],
+    authProvider: "email",
+    emailConfirmedAt: "2026-10-12T09:05:00.000Z",
+  };
+}
+
+export function loadLocalPreviewSnapshot(): LocalPreviewSnapshot {
+  const fallback = createDefaultLocalPreviewSnapshot();
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = localStorage.getItem(LOCAL_PREVIEW_ME_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<LocalPreviewSnapshot>;
+    return {
+      ...fallback,
+      ...parsed,
+      user: { ...fallback.user, ...(parsed.user ?? {}) },
+      profile: { ...fallback.profile, ...(parsed.profile ?? {}) },
+      settings: {
+        workspace: { ...fallback.settings.workspace, ...(parsed.settings?.workspace ?? {}) },
+        appearance: { ...fallback.settings.appearance, ...(parsed.settings?.appearance ?? {}) },
+        notifications: { ...fallback.settings.notifications, ...(parsed.settings?.notifications ?? {}) },
+        editor: { ...fallback.settings.editor, ...(parsed.settings?.editor ?? {}) },
+      },
+      stats: { ...fallback.stats, ...(parsed.stats ?? {}) },
+      recentProjects: Array.isArray(parsed.recentProjects) ? parsed.recentProjects : fallback.recentProjects,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function updateLocalPreviewSnapshot(patch: UpdateMeInput): LocalPreviewSnapshot {
+  const current = loadLocalPreviewSnapshot();
+  const next: LocalPreviewSnapshot = {
+    ...current,
+    user: {
+      ...current.user,
+      ...(patch.fullName !== undefined ? { fullName: patch.fullName } : {}),
+      ...(patch.avatarUrl !== undefined ? { avatarUrl: patch.avatarUrl || null } : {}),
+      updatedAt: new Date().toISOString(),
+    },
+    profile: {
+      ...current.profile,
+      ...(patch.profile ?? {}),
+    },
+    settings: {
+      workspace: { ...current.settings.workspace, ...(patch.settings?.workspace ?? {}) },
+      appearance: { ...current.settings.appearance, ...(patch.settings?.appearance ?? {}) },
+      notifications: { ...current.settings.notifications, ...(patch.settings?.notifications ?? {}) },
+      editor: { ...current.settings.editor, ...(patch.settings?.editor ?? {}) },
+    },
+  };
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(LOCAL_PREVIEW_ME_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+  saveLocalSettings(next.settings);
+  return next;
+}

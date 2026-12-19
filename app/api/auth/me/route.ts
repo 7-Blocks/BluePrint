@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { prisma } from "@/lib/db/prisma";
 import {
   extractProfileAndSettings,
@@ -74,6 +74,10 @@ function buildMePayload(
 }
 
 export async function GET() {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: "Supabase is not configured" }, { status: 503 });
+  }
+
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
 
@@ -91,6 +95,10 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: "Supabase is not configured" }, { status: 503 });
+  }
+
   const supabase = await createClient();
   const { data: { user: supaUser }, error: authError } = await supabase.auth.getUser();
 
