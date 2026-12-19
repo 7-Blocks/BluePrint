@@ -43,6 +43,10 @@ html {
   color: var(--ink);
 }
 
+html[data-blueprint-theme="oled"] {
+  --canvas: #000000;
+}
+
 body {
   background: var(--canvas);
   color: var(--ink);

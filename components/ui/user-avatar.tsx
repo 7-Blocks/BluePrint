@@ -1,0 +1,55 @@
+"use client";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/profile-settings";
+
+interface UserAvatarProps {
+  name?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+  size?: "sm" | "md" | "lg" | "xl";
+  className?: string;
+}
+
+const SIZE_CLASSES = {
+  sm: "w-7 h-7 text-[12px]",
+  md: "w-10 h-10 text-[14px]",
+  lg: "w-14 h-14 text-[20px]",
+  xl: "w-20 h-20 text-[26px]",
+} as const;
+
+export function UserAvatar({ name, email, avatarUrl, size = "md", className }: UserAvatarProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const initials = getInitials(name, email);
+  const trimmedUrl = avatarUrl?.trim() || null;
+  const showImage = Boolean(trimmedUrl && failedUrl !== trimmedUrl);
+
+  if (showImage && trimmedUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={trimmedUrl}
+        alt={name || email || "User avatar"}
+        onError={() => setFailedUrl(trimmedUrl)}
+        className={cn(
+          "rounded-full object-cover bg-[#1c1c1c] border border-[#262626] flex-shrink-0",
+          SIZE_CLASSES[size],
+          className
+        )}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-label={name || email || "User avatar"}
+      className={cn(
+        "rounded-full bg-[#6a4cf5] flex items-center justify-center font-semibold text-white select-none flex-shrink-0",
+        SIZE_CLASSES[size],
+        className
+      )}
+    >
+      {initials}
+    </div>
+  );
+}
