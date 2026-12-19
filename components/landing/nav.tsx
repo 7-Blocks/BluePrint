@@ -122,21 +122,23 @@ export function LandingNav() {
             </Link>
           ))}
           <div className="flex flex-col sm:flex-row gap-2.5 pt-3 mt-1 border-t border-[#1a1a1a]">
-            <Link href="/login" className="w-full sm:flex-1" onClick={closeMobileMenu}>
-              <Button variant="secondary" size="md" className="w-full min-h-[44px]">Sign in</Button>
+            <Link
+              href="/login"
+              onClick={closeMobileMenu}
+              className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 select-none rounded-full bg-[#141414] text-white hover:bg-[#1c1c1c] border border-[#262626] active:scale-[0.98] text-[14px] px-4 py-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            >
+              Sign in
             </Link>
             <Link
               href="https://github.com/7-Blocks/BluePrint"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:flex-1"
               onClick={closeMobileMenu}
+              className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 select-none rounded-full bg-white text-black hover:bg-white/90 active:scale-[0.98] text-[14px] px-4 py-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
             >
-              <Button variant="primary" size="md" className="w-full min-h-[44px]">
-                <Star size={14} className="fill-[#f5b82e] text-[#f5b82e]" aria-hidden="true" />
-                <span className="font-semibold text-black">100+</span>
-                <span className="text-[#999]">GitHub stars</span>
-              </Button>
+              <Star size={14} className="fill-[#f5b82e] text-[#f5b82e]" aria-hidden="true" />
+              <span className="font-semibold text-black">100+</span>
+              <span className="text-[#999]">GitHub stars</span>
             </Link>
           </div>
         </div>
