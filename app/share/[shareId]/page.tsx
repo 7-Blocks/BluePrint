@@ -1,13 +1,14 @@
 "use client";
-  import { useEffect, useState } from "react";
+  import { useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle, FileText, Zap, Users, GitBranch } from "lucide-react";
+import { ArrowLeft, CheckCircle, FileText, Zap, Users, GitBranch } from "lucide-react";
 import { getProjectByShareId } from "@/lib/storage";
+import { SAMPLE_PROJECTS } from "@/lib/mock-data/projects";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import type { Project, CanvasNode, NodeType } from "@/types";
+import type { CanvasNode, NodeType } from "@/types";
 
 const TYPE_CONFIG: Record<NodeType, { color: string; label: string; icon: React.ElementType }> = {
   page: { color: "#a78bfa", label: "Page", icon: FileText },
@@ -17,23 +18,32 @@ const TYPE_CONFIG: Record<NodeType, { color: string; label: string; icon: React.
   workflow: { color: "#e879f9", label: "Workflow", icon: GitBranch },
 };
 
+const emptySubscribe = () => () => {};
+
 export default function SharePage() {
   const params = useParams();
   const shareId = params.shareId as string;
-  const [project, setProject] = useState<Project | null>(null);
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const project = isClient
+    ? getProjectByShareId(shareId) ?? null
+    : SAMPLE_PROJECTS.find((p) => p.shareId === shareId) ?? null;
   const [selected, setSelected] = useState<CanvasNode | null>(null);
 
-  useEffect(() => {
-    const p = getProjectByShareId(shareId);
-    setProject(p || null);
-  }, [shareId]);
-
   if (!project) {
+    if (!isClient) {
+      return <div className="min-h-screen bg-[#090909]" aria-busy="true" />;
+    }
     return (
-      <div className="min-h-screen bg-[#090909] flex items-center justify-center">
+      <div className="min-h-screen bg-[#090909] flex items-center justify-center px-6">
         <div className="text-center">
           <p className="text-[16px] font-medium text-white mb-2">Project not found</p>
-          <p className="text-[14px] text-[#555]">This link may have expired or been removed.</p>
+          <p className="text-[14px] text-ink-muted mb-6">This link may have expired or been removed.</p>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-1.5 font-medium transition-all duration-150 select-none rounded-full bg-[#141414] text-white hover:bg-[#1c1c1c] border border-[#262626] active:scale-[0.98] text-[13px] px-3 py-1.5 h-8"
+          >
+            <ArrowLeft size={14} /> Back to home
+          </Link>
         </div>
       </div>
     );
@@ -46,11 +56,25 @@ export default function SharePage() {
 
   return (
     <div className="min-h-screen bg-[#090909]">
-      <div className="border-b border-[#1a1a1a] bg-[#090909]">
-        <div className="max-w-[1000px] mx-auto px-6 h-14 flex items-center justify-between">
-          <BrandLogo size="sm" eager />
-          <div className="flex items-center gap-3">
-            <StatusBadge status={project.status} />
+      <div className="sticky top-0 z-40 border-b border-[#1a1a1a] bg-[#090909]/95 backdrop-blur-md">
+        <div className="max-w-[1000px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/" className="inline-flex items-center shrink-0" aria-label="Blueprint home">
+              <BrandLogo size="sm" eager />
+            </Link>
+            <span className="hidden sm:block h-4 w-px bg-[#1a1a1a]" aria-hidden="true" />
+            <Link
+              href="/"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[#999] hover:text-white transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft size={14} />
+              Back to home
+            </Link>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <span className="hidden sm:inline-flex">
+              <StatusBadge status={project.status} />
+            </span>
             <Link href="/signup">
               <Button variant="primary" size="sm">Create your own</Button>
             </Link>
@@ -58,7 +82,14 @@ export default function SharePage() {
         </div>
       </div>
 
-      <div className="max-w-[1000px] mx-auto px-6 py-10">
+      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <Link
+          href="/"
+          className="sm:hidden inline-flex items-center gap-1.5 text-[13px] text-[#999] hover:text-white transition-colors mb-6"
+        >
+          <ArrowLeft size={14} />
+          Back to home
+        </Link>
         <div className="mb-10">
           <h1 className="text-[36px] font-semibold text-white tracking-tight mb-2">{project.name}</h1>
           <p className="text-[16px] text-[#999] leading-relaxed max-w-[600px]">{project.description}</p>

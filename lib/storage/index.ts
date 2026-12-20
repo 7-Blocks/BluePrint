@@ -1,5 +1,5 @@
-import type { Project } from "@/types";
-import { SAMPLE_PROJECTS } from "@/lib/mock-data/projects";
+import type { Project } from "../../types";
+import { SAMPLE_PROJECTS } from "../mock-data/projects";
 
 const STORAGE_KEY = "Blueprint_projects";
 const AUTH_KEY = "Blueprint_auth";
@@ -38,7 +38,10 @@ export function getProjectById(id: string): Project | undefined {
 }
 
 export function getProjectByShareId(shareId: string): Project | undefined {
-  return getProjects().find((p) => p.shareId === shareId);
+  return (
+    getProjects().find((p) => p.shareId === shareId) ??
+    SAMPLE_PROJECTS.find((p) => p.shareId === shareId)
+  );
 }
 
 export function isAuthenticated(): boolean {
