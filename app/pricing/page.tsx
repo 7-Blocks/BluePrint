@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarketingShell } from "@/components/landing/marketing-shell";
+import { PricingFaq } from "@/components/landing/pricing-faq";
 
 export const metadata: Metadata = {
   title: "Pricing | Blueprint",
@@ -146,17 +147,7 @@ export default function PricingPage() {
               Questions about plans?
             </h2>
           </div>
-          <div className="divide-y divide-[#1a1a1a]">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[15px] font-medium text-white [&::-webkit-details-marker]:hidden">
-                  {faq.question}
-                  <span className="text-[20px] text-[#999] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                </summary>
-                <p className="mt-4 max-w-[680px] text-[14px] leading-relaxed text-[#999]">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
+          <PricingFaq items={faqs} />
         </div>
       </section>
     </MarketingShell>
