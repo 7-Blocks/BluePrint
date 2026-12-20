@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   PricingFaq,
-  getInitialOpenIndices,
   getNextFaqIndex,
   isFaqItemExpanded,
   toggleFaqIndex,
@@ -38,30 +37,66 @@ describe("PricingFaq accordion", () => {
     expect(closed).toEqual([2]);
   });
 
-  it("starts with all FAQ items open so server and initial client state match", () => {
-    const initialOpen = getInitialOpenIndices(sampleFaqs.length);
-    expect(initialOpen).toEqual([0, 1, 2]);
-    expect(getInitialOpenIndices(0)).toEqual([]);
-    expect(isFaqItemExpanded(initialOpen, 0)).toBe(true);
-    expect(isFaqItemExpanded(initialOpen, 2)).toBe(true);
+  it("reports expanded state accurately from open indices", () => {
+    const initialOpen: number[] = [];
+    expect(isFaqItemExpanded(initialOpen, 0)).toBe(false);
+    expect(isFaqItemExpanded(initialOpen, 2)).toBe(false);
 
-    const afterCollapse = toggleFaqIndex(initialOpen, 0);
+    const afterOpen = toggleFaqIndex(initialOpen, 0);
+    expect(isFaqItemExpanded(afterOpen, 0)).toBe(true);
+    expect(isFaqItemExpanded(afterOpen, 1)).toBe(false);
+
+    const afterSecondOpen = toggleFaqIndex(afterOpen, 2);
+    expect(isFaqItemExpanded(afterSecondOpen, 0)).toBe(true);
+    expect(isFaqItemExpanded(afterSecondOpen, 2)).toBe(true);
+
+    const afterCollapse = toggleFaqIndex(afterSecondOpen, 0);
     expect(isFaqItemExpanded(afterCollapse, 0)).toBe(false);
-    expect(isFaqItemExpanded(afterCollapse, 1)).toBe(true);
+    expect(isFaqItemExpanded(afterCollapse, 2)).toBe(true);
   });
 
-  it("renders accessible answers visible in server HTML with reduced-motion classes", () => {
+  it("renders collapsed-by-default accessible markup with paired triggers and regions", () => {
     const html = renderToStaticMarkup(createElement(PricingFaq, { items: sampleFaqs }));
 
-    expect(html.match(/aria-expanded="true"/g)).toHaveLength(3);
-    expect(html.match(/role="region"/g)).toHaveLength(3);
-    expect(html.match(/aria-hidden="false"/g)).toHaveLength(3);
-    expect(html).toContain("grid-rows-[1fr]");
-    expect(html).not.toContain("grid-rows-[0fr]");
-    expect(html).not.toContain("invisible");
+    expect(html.match(/aria-expanded="false"/g)).toHaveLength(sampleFaqs.length);
+    expect(html.match(/role="region"/g)).toHaveLength(sampleFaqs.length);
+    expect(html).toContain("grid-rows-[0fr]");
+    expect(html).not.toContain("grid-rows-[1fr]");
     expect(html).toContain("motion-reduce:transition-none");
-    expect(html).toContain("Question one?");
-    expect(html).toContain("Answer one.");
-    expect(html).toMatch(/id="([^"]+)"[^>]*aria-controls="([^"]+)"[^>]*>[\s\S]*?id="\2"[^>]*role="region"[^>]*aria-labelledby="\1"/);
+
+    const buttons = Array.from(html.matchAll(/<button\b([^>]*)>/g), (match) => match[1]);
+    const regions = Array.from(html.matchAll(/<div\b([^>]*role="region"[^>]*)>/g), (match) => match[1]);
+    expect(buttons).toHaveLength(sampleFaqs.length);
+    expect(regions).toHaveLength(sampleFaqs.length);
+
+    const getAttr = (attrs: string, name: string) => attrs.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1];
+    const triggerIds = new Set<string>();
+    const panelIds = new Set<string>();
+
+    sampleFaqs.forEach((faq, index) => {
+      expect(html).toContain(faq.question);
+      expect(html).toContain(faq.answer);
+
+      const triggerId = getAttr(buttons[index], "id");
+      const controlsId = getAttr(buttons[index], "aria-controls");
+      const ariaExpanded = getAttr(buttons[index], "aria-expanded");
+
+      const regionId = getAttr(regions[index], "id");
+      const labelledBy = getAttr(regions[index], "aria-labelledby");
+      const ariaHidden = getAttr(regions[index], "aria-hidden");
+
+      expect(triggerId).toBeTruthy();
+      expect(controlsId).toBeTruthy();
+      expect(ariaExpanded).toBe("false");
+      expect(regionId).toBe(controlsId);
+      expect(labelledBy).toBe(triggerId);
+      expect(ariaHidden).toBe("true");
+
+      triggerIds.add(triggerId!);
+      panelIds.add(regionId!);
+    });
+
+    expect(triggerIds.size).toBe(sampleFaqs.length);
+    expect(panelIds.size).toBe(sampleFaqs.length);
   });
 });

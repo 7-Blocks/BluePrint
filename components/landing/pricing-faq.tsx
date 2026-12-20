@@ -31,20 +31,13 @@ export function toggleFaqIndex(openIndices: number[], index: number): number[] {
     : [...openIndices, index];
 }
 
-export function getInitialOpenIndices(total: number): number[] {
-  if (total <= 0) return [];
-  return Array.from({ length: total }, (_, index) => index);
-}
-
 export function isFaqItemExpanded(openIndices: number[], index: number): boolean {
   return openIndices.includes(index);
 }
 
 export function PricingFaq({ items }: { items: FaqItem[] }) {
   const baseId = useId();
-  const [openIndices, setOpenIndices] = useState<number[]>(() =>
-    getInitialOpenIndices(items.length),
-  );
+  const [openIndices, setOpenIndices] = useState<number[]>([]);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
