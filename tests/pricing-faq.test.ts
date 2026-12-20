@@ -55,19 +55,18 @@ describe("PricingFaq accordion", () => {
     expect(isFaqItemExpanded(afterCollapse, 2)).toBe(true);
   });
 
-  it("renders collapsed-by-default accessible markup with paired triggers and regions", () => {
+  it("renders collapsed-by-default native disclosures with paired summaries and regions", () => {
     const html = renderToStaticMarkup(createElement(PricingFaq, { items: sampleFaqs }));
 
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(sampleFaqs.length);
-    expect(html.match(/role="region"/g)).toHaveLength(sampleFaqs.length);
-    expect(html).toContain("grid-rows-[0fr]");
-    expect(html).not.toContain("grid-rows-[1fr]");
-    expect(html).toContain("motion-reduce:transition-none");
-
-    const buttons = Array.from(html.matchAll(/<button\b([^>]*)>/g), (match) => match[1]);
+    const details = Array.from(html.matchAll(/<details\b([^>]*)>/g), (match) => match[1]);
+    const summaries = Array.from(html.matchAll(/<summary\b([^>]*)>/g), (match) => match[1]);
     const regions = Array.from(html.matchAll(/<div\b([^>]*role="region"[^>]*)>/g), (match) => match[1]);
-    expect(buttons).toHaveLength(sampleFaqs.length);
+
+    expect(details).toHaveLength(sampleFaqs.length);
+    expect(summaries).toHaveLength(sampleFaqs.length);
     expect(regions).toHaveLength(sampleFaqs.length);
+    expect(html).toContain("motion-reduce:transition-none");
+    expect(html).not.toContain("invisible");
 
     const getAttr = (attrs: string, name: string) => attrs.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1];
     const triggerIds = new Set<string>();
@@ -77,20 +76,20 @@ describe("PricingFaq accordion", () => {
       expect(html).toContain(faq.question);
       expect(html).toContain(faq.answer);
 
-      const triggerId = getAttr(buttons[index], "id");
-      const controlsId = getAttr(buttons[index], "aria-controls");
-      const ariaExpanded = getAttr(buttons[index], "aria-expanded");
+      const detailsWithoutQuotedAttrs = details[index].replace(/\b[\w-]+="[^"]*"/g, "");
+      expect(detailsWithoutQuotedAttrs).not.toMatch(/\bopen\b/);
+      expect(details[index]).not.toMatch(/\bname=/);
+      expect(getAttr(details[index], "data-state")).toBe("closed");
 
+      const triggerId = getAttr(summaries[index], "id");
       const regionId = getAttr(regions[index], "id");
       const labelledBy = getAttr(regions[index], "aria-labelledby");
       const ariaHidden = getAttr(regions[index], "aria-hidden");
 
       expect(triggerId).toBeTruthy();
-      expect(controlsId).toBeTruthy();
-      expect(ariaExpanded).toBe("false");
-      expect(regionId).toBe(controlsId);
+      expect(regionId).toBeTruthy();
       expect(labelledBy).toBe(triggerId);
-      expect(ariaHidden).toBe("true");
+      expect(ariaHidden).toBeUndefined();
 
       triggerIds.add(triggerId!);
       panelIds.add(regionId!);
