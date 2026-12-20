@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   PricingFaq,
   getNextFaqIndex,
+  isFaqItemExpanded,
   toggleFaqIndex,
   type FaqItem,
 } from "../components/landing/pricing-faq";
@@ -36,13 +37,22 @@ describe("PricingFaq accordion", () => {
     expect(closed).toEqual([2]);
   });
 
-  it("renders accessible collapsed items with reduced-motion classes", () => {
+  it("keeps FAQ items expanded before hydration and collapses closed items after hydration", () => {
+    expect(isFaqItemExpanded([], 0, false)).toBe(true);
+    expect(isFaqItemExpanded([], 0, true)).toBe(false);
+    expect(isFaqItemExpanded([1], 1, true)).toBe(true);
+    expect(isFaqItemExpanded([1], 0, true)).toBe(false);
+  });
+
+  it("renders accessible answers visible in server HTML with reduced-motion classes", () => {
     const html = renderToStaticMarkup(createElement(PricingFaq, { items: sampleFaqs }));
 
-    expect(html.match(/aria-expanded="false"/g)).toHaveLength(3);
+    expect(html.match(/aria-expanded="true"/g)).toHaveLength(3);
     expect(html.match(/role="region"/g)).toHaveLength(3);
-    expect(html.match(/aria-hidden="true"/g)?.length).toBeGreaterThanOrEqual(6);
-    expect(html).toContain("grid-rows-[0fr]");
+    expect(html.match(/aria-hidden="false"/g)).toHaveLength(3);
+    expect(html).toContain("grid-rows-[1fr]");
+    expect(html).not.toContain("grid-rows-[0fr]");
+    expect(html).not.toContain("invisible");
     expect(html).toContain("motion-reduce:transition-none");
     expect(html).toContain("Question one?");
     expect(html).toContain("Answer one.");

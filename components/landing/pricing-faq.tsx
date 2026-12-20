@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
+
+const emptySubscribe = () => () => {};
 
 export interface FaqItem {
   question: string;
@@ -31,10 +33,23 @@ export function toggleFaqIndex(openIndices: number[], index: number): number[] {
     : [...openIndices, index];
 }
 
+export function isFaqItemExpanded(
+  openIndices: number[],
+  index: number,
+  isHydrated: boolean,
+): boolean {
+  return !isHydrated || openIndices.includes(index);
+}
+
 export function PricingFaq({ items }: { items: FaqItem[] }) {
   const baseId = useId();
   const [openIndices, setOpenIndices] = useState<number[]>([]);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const nextIndex = getNextFaqIndex(index, event.key, items.length);
@@ -47,7 +62,7 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
   return (
     <div className="space-y-3">
       {items.map((faq, index) => {
-        const isOpen = openIndices.includes(index);
+        const isOpen = isFaqItemExpanded(openIndices, index, isHydrated);
         const triggerId = `${baseId}-trigger-${index}`;
         const panelId = `${baseId}-panel-${index}`;
 
@@ -57,8 +72,8 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
             data-state={isOpen ? "open" : "closed"}
             className={`rounded-[16px] border transition-colors duration-200 motion-reduce:transition-none ${
               isOpen
-                ? "border-[#333] bg-[#141414]"
-                : "border-[#1a1a1a] bg-transparent hover:border-[#262626] hover:bg-[#141414]/60"
+                ? "border-[#333] bg-surface-1"
+                : "border-hairline-soft bg-transparent hover:border-hairline hover:bg-surface-1/60"
             }`}
           >
             <h3>
@@ -72,10 +87,8 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
                 aria-controls={panelId}
                 onClick={() => setOpenIndices((prev) => toggleFaqIndex(prev, index))}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className={`group flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0099ff] focus-visible:ring-inset motion-reduce:transition-none sm:px-6 sm:py-5 ${
-                  isOpen
-                    ? "rounded-t-[16px] text-white"
-                    : "rounded-[16px] text-[#e5e5e5] hover:text-white"
+                className={`group flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium text-ink transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset motion-reduce:transition-none sm:px-6 sm:py-5 ${
+                  isOpen ? "rounded-t-[16px]" : "rounded-[16px]"
                 }`}
               >
                 <span className="min-w-0">{faq.question}</span>
@@ -83,8 +96,8 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
                   aria-hidden="true"
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ease-out motion-reduce:transition-none ${
                     isOpen
-                      ? "rotate-45 border-[#333] bg-[#1c1c1c] text-white"
-                      : "border-[#262626] bg-[#141414] text-[#999] group-hover:border-[#333] group-hover:text-white"
+                      ? "rotate-45 border-[#333] bg-surface-2 text-ink"
+                      : "border-hairline bg-surface-1 text-ink-muted group-hover:border-[#333] group-hover:text-ink"
                   }`}
                 >
                   <Plus size={15} strokeWidth={2} />
@@ -101,7 +114,7 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
               }`}
             >
               <div className="overflow-hidden">
-                <p className="border-t border-[#262626] px-5 pb-5 pt-4 text-[14px] leading-relaxed text-[#999] sm:px-6">
+                <p className="border-t border-hairline px-5 pb-5 pt-4 text-[14px] leading-relaxed text-ink-muted sm:px-6">
                   {faq.answer}
                 </p>
               </div>
