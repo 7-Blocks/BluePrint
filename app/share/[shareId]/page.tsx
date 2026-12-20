@@ -30,15 +30,19 @@ export default function SharePage() {
   const [selected, setSelected] = useState<CanvasNode | null>(null);
 
   if (!project) {
+    if (!isClient) {
+      return <div className="min-h-screen bg-[#090909]" aria-busy="true" />;
+    }
     return (
       <div className="min-h-screen bg-[#090909] flex items-center justify-center px-6">
         <div className="text-center">
           <p className="text-[16px] font-medium text-white mb-2">Project not found</p>
-          <p className="text-[14px] text-[#555] mb-6">This link may have expired or been removed.</p>
-          <Link href="/">
-            <Button variant="secondary" size="sm" className="gap-1.5">
-              <ArrowLeft size={14} /> Back to home
-            </Button>
+          <p className="text-[14px] text-ink-muted mb-6">This link may have expired or been removed.</p>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-1.5 font-medium transition-all duration-150 select-none rounded-full bg-[#141414] text-white hover:bg-[#1c1c1c] border border-[#262626] active:scale-[0.98] text-[13px] px-3 py-1.5 h-8"
+          >
+            <ArrowLeft size={14} /> Back to home
           </Link>
         </div>
       </div>
@@ -68,7 +72,9 @@ export default function SharePage() {
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <StatusBadge status={project.status} />
+            <span className="hidden sm:inline-flex">
+              <StatusBadge status={project.status} />
+            </span>
             <Link href="/signup">
               <Button variant="primary" size="sm">Create your own</Button>
             </Link>
