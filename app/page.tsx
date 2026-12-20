@@ -203,11 +203,11 @@ export default function LandingPage() {
                         ) : (
                           <span
                             aria-disabled="true"
-                            className="inline-flex min-h-[32px] sm:min-h-0 flex-wrap items-center gap-2 py-1 text-[13px] text-[#666] select-none"
+                            className="inline-flex min-h-[32px] sm:min-h-0 flex-wrap items-center gap-2 py-1 text-[13px] text-[#999] select-none"
                           >
                             <span>{item.label}</span>
                             {item.comingSoon && (
-                              <span className="rounded-full border border-[#262626] bg-[#141414] px-2 py-0.5 text-[10px] leading-none text-[#777]">
+                              <span className="rounded-full border border-[#262626] bg-[#141414] px-2 py-0.5 text-[10px] leading-none text-[#999]">
                                 Coming soon
                               </span>
                             )}
