@@ -7,6 +7,7 @@ import { InteractiveDemo } from "@/components/landing/interactive-demo";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { FOOTER_COLUMNS, FOOTER_SOCIAL_LINKS } from "@/lib/landing-footer";
+import { EDUFLOW_PROJECT } from "@/lib/mock-data/projects";
 
 const STEPS = [
   { num: "01", title: "Describe your idea", desc: "Write what you want to build in plain English. No technical jargon needed." },
@@ -39,7 +40,7 @@ export default function LandingPage() {
                   Start planning for free <ArrowRight size={16} />
                 </Button>
               </Link>
-              <Link href="/projects">
+              <Link href={`/share/${EDUFLOW_PROJECT.shareId}`}>
                 <Button variant="secondary" size="lg">Explore an example</Button>
               </Link>
             </div>
@@ -157,7 +158,7 @@ export default function LandingPage() {
                   Start for free <ArrowRight size={16} />
                 </Button>
               </Link>
-              <Link href="/projects/proj-eduflow/review">
+              <Link href={`/share/${EDUFLOW_PROJECT.shareId}`}>
                 <Button size="lg" className="bg-white/20 text-white hover:bg-white/30 rounded-full border-0">
                   See a live example
                 </Button>
