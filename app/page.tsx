@@ -6,6 +6,7 @@ import { HeroPreview } from "@/components/landing/hero-preview";
 import { InteractiveDemo } from "@/components/landing/interactive-demo";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { FOOTER_COLUMNS, FOOTER_SOCIAL_LINKS } from "@/lib/landing-footer";
 
 const STEPS = [
   { num: "01", title: "Describe your idea", desc: "Write what you want to build in plain English. No technical jargon needed." },
@@ -14,12 +15,8 @@ const STEPS = [
   { num: "04", title: "Share and approve", desc: "Send a beautiful project plan to your client. Collect feedback and get sign-off." },
 ];
 
-const FOOTER_ROUTES: Record<string, string> = {
-  Features: "/features",
-  Pricing: "/pricing",
-  About: "/about",
-  Contact: "/contact",
-};
+const FOOTER_LINK_CLASS =
+  "inline-flex min-h-[32px] sm:min-h-0 items-center py-1 text-[13px] text-[#999] hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm transition-colors";
 
 export default function LandingPage() {
   return (
@@ -100,7 +97,7 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="py-24 px-6 border-t border-[#1a1a1a]">
+      <section id="how-it-works" className="scroll-mt-16 py-24 px-6 border-t border-[#1a1a1a]">
         <div className="max-w-[1200px] mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
@@ -173,42 +170,66 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-[#1a1a1a] py-16 px-6">
         <div className="max-w-[1200px] mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
-            <div className="col-span-2 md:col-span-1">
-              <Link href="/" className="inline-flex items-center mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
+            <div className="md:col-span-1">
+              <Link
+                href="/"
+                className="inline-flex items-center mb-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              >
                 <BrandLogo size="md" />
               </Link>
-              <p className="text-[13px] text-[#555] leading-relaxed">From scattered ideas to crystal-clear project plans.</p>
+              <p className="text-[13px] text-[#999] leading-relaxed">From scattered ideas to crystal-clear project plans.</p>
             </div>
-            {[
-              { title: "Product", links: ["Features", "How it works", "Pricing", "Changelog"] },
-              { title: "Resources", links: ["Documentation", "Templates", "Blog", "Support"] },
-              { title: "Company", links: ["About", "Careers", "Contact"] },
-              { title: "Legal", links: ["Privacy", "Terms", "Cookies"] },
-            ].map((col) => (
-              <div key={col.title}>
-                <h4 className="text-[13px] font-medium text-white mb-3">{col.title}</h4>
-                <div className="space-y-2">
-                  {col.links.map((l) => (
-                    <a key={l} href={FOOTER_ROUTES[l] ?? "#"} className="block text-[13px] text-[#555] hover:text-[#999] transition-colors">{l}</a>
-                  ))}
+            <nav aria-label="Footer" className="md:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-8">
+              {FOOTER_COLUMNS.map((col) => (
+                <div key={col.title}>
+                  <h4 className="text-[13px] font-medium text-white mb-3">{col.title}</h4>
+                  <ul className="space-y-1">
+                    {col.links.map((item) => (
+                      <li key={item.label}>
+                        {item.href && item.external ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={FOOTER_LINK_CLASS}
+                          >
+                            {item.label}
+                          </a>
+                        ) : item.href ? (
+                          <Link href={item.href} className={FOOTER_LINK_CLASS}>
+                            {item.label}
+                          </Link>
+                        ) : (
+                          <span
+                            aria-disabled="true"
+                            className="inline-flex min-h-[32px] sm:min-h-0 flex-wrap items-center gap-2 py-1 text-[13px] text-[#999] select-none"
+                          >
+                            <span>{item.label}</span>
+                            {item.comingSoon && (
+                              <span className="rounded-full border border-[#262626] bg-[#141414] px-2 py-0.5 text-[10px] leading-none text-[#999]">
+                                Coming soon
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            ))}
+              ))}
+            </nav>
           </div>
           <div className="border-t border-[#1a1a1a] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[12px] text-[#555]">© 2027 7Blocks. All rights reserved.</p>
+            <p className="text-[12px] text-[#666]">© 2027 7Blocks. All rights reserved.</p>
             <div className="flex items-center gap-4">
-              {[
-                { label: "GitHub", href: "https://github.com/7-Blocks" },
-                { label: "LinkedIn", href: "https://www.linkedin.com/company/7blocks" },
-              ].map(({ label, href }) => (
+              {FOOTER_SOCIAL_LINKS.map(({ label, href }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[12px] text-[#555] hover:text-[#999] transition-colors"
+                  className="inline-flex min-h-[32px] sm:min-h-0 items-center py-1 text-[12px] text-[#999] hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm transition-colors"
                 >
                   {label}
                 </a>
