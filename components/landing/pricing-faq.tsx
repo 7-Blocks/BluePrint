@@ -1,9 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
-
-const emptySubscribe = () => () => {};
 
 export interface FaqItem {
   question: string;
@@ -33,23 +31,21 @@ export function toggleFaqIndex(openIndices: number[], index: number): number[] {
     : [...openIndices, index];
 }
 
-export function isFaqItemExpanded(
-  openIndices: number[],
-  index: number,
-  isHydrated: boolean,
-): boolean {
-  return !isHydrated || openIndices.includes(index);
+export function getInitialOpenIndices(total: number): number[] {
+  if (total <= 0) return [];
+  return Array.from({ length: total }, (_, index) => index);
+}
+
+export function isFaqItemExpanded(openIndices: number[], index: number): boolean {
+  return openIndices.includes(index);
 }
 
 export function PricingFaq({ items }: { items: FaqItem[] }) {
   const baseId = useId();
-  const [openIndices, setOpenIndices] = useState<number[]>([]);
-  const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const isHydrated = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
+  const [openIndices, setOpenIndices] = useState<number[]>(() =>
+    getInitialOpenIndices(items.length),
   );
+  const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const nextIndex = getNextFaqIndex(index, event.key, items.length);
@@ -62,7 +58,7 @@ export function PricingFaq({ items }: { items: FaqItem[] }) {
   return (
     <div className="space-y-3">
       {items.map((faq, index) => {
-        const isOpen = isFaqItemExpanded(openIndices, index, isHydrated);
+        const isOpen = isFaqItemExpanded(openIndices, index);
         const triggerId = `${baseId}-trigger-${index}`;
         const panelId = `${baseId}-panel-${index}`;
 

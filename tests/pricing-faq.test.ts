@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   PricingFaq,
+  getInitialOpenIndices,
   getNextFaqIndex,
   isFaqItemExpanded,
   toggleFaqIndex,
@@ -37,11 +38,16 @@ describe("PricingFaq accordion", () => {
     expect(closed).toEqual([2]);
   });
 
-  it("keeps FAQ items expanded before hydration and collapses closed items after hydration", () => {
-    expect(isFaqItemExpanded([], 0, false)).toBe(true);
-    expect(isFaqItemExpanded([], 0, true)).toBe(false);
-    expect(isFaqItemExpanded([1], 1, true)).toBe(true);
-    expect(isFaqItemExpanded([1], 0, true)).toBe(false);
+  it("starts with all FAQ items open so server and initial client state match", () => {
+    const initialOpen = getInitialOpenIndices(sampleFaqs.length);
+    expect(initialOpen).toEqual([0, 1, 2]);
+    expect(getInitialOpenIndices(0)).toEqual([]);
+    expect(isFaqItemExpanded(initialOpen, 0)).toBe(true);
+    expect(isFaqItemExpanded(initialOpen, 2)).toBe(true);
+
+    const afterCollapse = toggleFaqIndex(initialOpen, 0);
+    expect(isFaqItemExpanded(afterCollapse, 0)).toBe(false);
+    expect(isFaqItemExpanded(afterCollapse, 1)).toBe(true);
   });
 
   it("renders accessible answers visible in server HTML with reduced-motion classes", () => {
