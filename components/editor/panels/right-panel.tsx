@@ -1,8 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
 import { X, Trash2 } from "lucide-react";
-import type { CanvasNode, NodeType, Priority } from "@/types";
-import { NodeTypeBadge, PriorityBadge } from "@/components/ui/badge";
+import type { CanvasNode, Priority } from "@/types";
+import { NodeTypeBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +15,6 @@ interface RightPanelProps {
 const PRIORITIES: Priority[] = ["low", "medium", "high", "critical"];
 
 export function RightPanel({ node, onUpdate, onDelete, onClose }: RightPanelProps) {
-  const [data, setData] = useState<Record<string, unknown>>(node?.data || {});
-
-  useEffect(() => {
-    setData((node?.data || {}) as Record<string, unknown>);
-  }, [node?.id]);
-
   if (!node) {
     return (
       <div className="w-64 flex-shrink-0 bg-[#0f0f0f] border-l border-[#1a1a1a] flex flex-col items-center justify-center p-6 text-center">
@@ -40,12 +33,10 @@ export function RightPanel({ node, onUpdate, onDelete, onClose }: RightPanelProp
   }
 
   const set = (k: string, v: string | string[]) => {
-    const updated = { ...data, [k]: v };
-    setData(updated);
-    onUpdate(node.id, updated as Partial<CanvasNode["data"]>);
+    onUpdate(node.id, { [k]: v });
   };
 
-  const d = data as Record<string, unknown>;
+  const d = node.data as Record<string, unknown>;
 
   return (
     <div className="w-64 flex-shrink-0 bg-[#0f0f0f] border-l border-[#1a1a1a] flex flex-col overflow-hidden">
