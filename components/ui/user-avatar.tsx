@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { getInitials } from "@/lib/profile-settings";
+import { getInitials, isSafeHttpUrl } from "@/lib/profile-settings";
 
 interface UserAvatarProps {
   name?: string | null;
@@ -22,15 +22,16 @@ export function UserAvatar({ name, email, avatarUrl, size = "md", className }: U
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const initials = getInitials(name, email);
   const trimmedUrl = avatarUrl?.trim() || null;
-  const showImage = Boolean(trimmedUrl && failedUrl !== trimmedUrl);
+  const safeAvatarUrl = trimmedUrl && isSafeHttpUrl(trimmedUrl) ? trimmedUrl : null;
+  const showImage = Boolean(safeAvatarUrl && failedUrl !== safeAvatarUrl);
 
-  if (showImage && trimmedUrl) {
+  if (showImage && safeAvatarUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={trimmedUrl}
+        src={safeAvatarUrl}
         alt={name || email || "User avatar"}
-        onError={() => setFailedUrl(trimmedUrl)}
+        onError={() => setFailedUrl(safeAvatarUrl)}
         className={cn(
           "rounded-full object-cover bg-[#1c1c1c] border border-[#262626] flex-shrink-0",
           SIZE_CLASSES[size],
