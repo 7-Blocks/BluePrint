@@ -17,7 +17,7 @@ const STEPS = [
 ];
 
 const FOOTER_LINK_CLASS =
-  "inline-flex min-h-[32px] sm:min-h-0 items-center py-1 text-[13px] text-[#999] hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm transition-colors";
+  "inline-flex min-h-[44px] items-center text-sm font-medium text-[#404040] hover:text-black hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors";
 
 export default function LandingPage() {
   return (
@@ -169,25 +169,51 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#1a1a1a] py-16 px-6">
-        <div className="max-w-[1200px] mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
-            <div className="md:col-span-1">
+      <footer className="px-4 sm:px-6 py-12">
+        <div className="max-w-[1200px] mx-auto bg-[#e8e8e8] rounded-[30px] overflow-hidden text-black [container-type:inline-size]">
+
+          <div className="p-6 sm:p-10 lg:p-12">
+
+            {/* Brand and contact button */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-12">
+              <div>
+                <Link
+                  href="/"
+                  className="inline-flex items-center mb-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                >
+                  <BrandLogo size="lg" textClassName="text-black" />
+                </Link>
+
+                <p className="text-sm text-[#525252] leading-relaxed max-w-[280px]">
+                  From scattered ideas to crystal-clear project plans.
+                </p>
+              </div>
+
               <Link
-                href="/"
-                className="inline-flex items-center mb-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                href="/contact"
+                className="inline-flex min-h-[48px] items-center justify-center gap-4 border border-black rounded-full px-8 py-3 text-lg font-medium hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors"
               >
-                <BrandLogo size="md" />
+                Contact Us
+                <ArrowRight size={20} aria-hidden="true" />
               </Link>
-              <p className="text-[13px] text-[#999] leading-relaxed">From scattered ideas to crystal-clear project plans.</p>
             </div>
-            <nav aria-label="Footer" className="md:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-8">
+
+            {/* Navigation columns */}
+            <nav
+              aria-label="Footer"
+              className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10 mb-12"
+            >
               {FOOTER_COLUMNS.map((col) => (
-                <div key={col.title}>
-                  <h4 className="text-[13px] font-medium text-white mb-3">{col.title}</h4>
+                <div key={col.title} className="min-w-0">
+
+                  <h4 className="text-[15px] font-semibold text-black mb-3">
+                    {col.title}
+                  </h4>
+
                   <ul className="space-y-1">
                     {col.links.map((item) => (
                       <li key={item.label}>
+
                         {item.href && item.external ? (
                           <a
                             href={item.href}
@@ -198,45 +224,76 @@ export default function LandingPage() {
                             {item.label}
                           </a>
                         ) : item.href ? (
-                          <Link href={item.href} className={FOOTER_LINK_CLASS}>
+                          <Link
+                            href={item.href}
+                            className={FOOTER_LINK_CLASS}
+                          >
                             {item.label}
                           </Link>
                         ) : (
                           <span
                             aria-disabled="true"
-                            className="inline-flex min-h-[32px] sm:min-h-0 flex-wrap items-center gap-2 py-1 text-[13px] text-[#999] select-none"
+                            className="inline-flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm text-[#666]"
                           >
                             <span>{item.label}</span>
+
                             {item.comingSoon && (
-                              <span className="rounded-full border border-[#262626] bg-[#141414] px-2 py-0.5 text-[10px] leading-none text-[#999]">
+                              <span className="rounded-full border border-black/20 px-2 py-1 text-[10px] whitespace-nowrap">
                                 Coming soon
                               </span>
                             )}
                           </span>
                         )}
+
                       </li>
                     ))}
                   </ul>
+
                 </div>
               ))}
             </nav>
-          </div>
-          <div className="border-t border-[#1a1a1a] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-[12px] text-[#666]">© 2027 7Blocks. All rights reserved.</p>
-            <div className="flex items-center gap-4">
-              {FOOTER_SOCIAL_LINKS.map(({ label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[32px] sm:min-h-0 items-center py-1 text-[12px] text-[#999] hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm transition-colors"
-                >
-                  {label}
-                </a>
-              ))}
+
+            {/* Copyright and social links */}
+            <div className="border-t border-black/15 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+              <p className="text-xs text-[#525252]">
+                © 2027 7Blocks. All rights reserved.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {FOOTER_SOCIAL_LINKS.map(({ label, href }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 border border-black/30 rounded-full px-4 text-sm font-medium hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors"
+                  >
+                    {label}
+
+                    <ArrowRight
+                      size={14}
+                      className="-rotate-45"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </div>
+
             </div>
+
           </div>
+
+          {/* Oversized brand wordmark */}
+          <div
+            aria-hidden="true"
+            className="overflow-hidden text-center select-none"
+          >
+            <span className="block whitespace-nowrap text-[18cqw] leading-[0.85] font-bold tracking-[-0.08em] translate-y-[10%]">
+              BLUEPRINT
+            </span>
+          </div>
+
         </div>
       </footer>
     </div>
