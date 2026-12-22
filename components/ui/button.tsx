@@ -10,9 +10,21 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "primary", size = "md", loading, className, children, disabled, ...props }, ref) => {
+  (
+    {
+      variant = "primary",
+      size = "md",
+      loading,
+      className,
+      children,
+      disabled,
+      "aria-busy": ariaBusy,
+      ...props
+    },
+    ref
+  ) => {
     const base =
-      "inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer select-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none";
+      "inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer select-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100";
 
     const variants = {
       primary:
@@ -35,7 +47,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
-        aria-busy={loading || undefined}
+        aria-busy={loading ? true : ariaBusy}
         className={cn(base, variants[variant], sizes[size], className)}
         {...props}
       >
