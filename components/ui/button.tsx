@@ -32,7 +32,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       secondary:
         "bg-[#141414] text-white border border-[#262626] hover:bg-[#1c1c1c] active:scale-[0.98] disabled:hover:bg-[#141414]",
       ghost:
-        "bg-transparent text-[#999] hover:text-white hover:bg-[#141414] active:scale-[0.98] disabled:hover:bg-transparent",
+        "bg-transparent text-[#999] hover:text-white hover:bg-[#141414] active:scale-[0.98] disabled:hover:bg-transparent disabled:hover:text-[#999]",
       danger:
         "bg-transparent text-red-400 border border-red-500/20 hover:bg-red-500/10 active:scale-[0.98] disabled:hover:bg-transparent",
     };
