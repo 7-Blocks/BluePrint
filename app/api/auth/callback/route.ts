@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/db/prisma";
 import { safeRedirectPath } from "@/lib/auth/redirect";
@@ -28,16 +28,67 @@ export async function GET(request: Request) {
   };
 
   try {
-    await prisma.user.upsert({
-      where: { supabaseId: data.user.id },
-      update: profile,
-      create: { supabaseId: data.user.id, ...profile },
+        const rawEmail =
+      user.email?.trim().toLowerCase() ||
+      (typeof user.user_metadata?.email === "string"
+        ? user.user_metadata.email.trim().toLowerCase()
+        : "");
+
+    if (!rawEmail) {
+      throw new Error("Authenticated Google user is missing an email address");
+    }
+
+    const fullName =
+      (typeof user.user_metadata?.full_name === "string" &&
+        user.user_metadata.full_name.trim()) ||
+      (typeof user.user_metadata?.name === "string" &&
+        user.user_metadata.name.trim()) ||
+      rawEmail.split("@")[0];
+
+    const avatarUrl =
+      (typeof user.user_metadata?.avatar_url === "string" &&
+        user.user_metadata.avatar_url) ||
+      (typeof user.user_metadata?.picture === "string" &&
+        user.user_metadata.picture) ||
+      null;
+
+    // 1. Try lookup by supabaseId
+    const existingBySupaId = await prisma.user.findUnique({
+      where: { supabaseId: user.id },
     });
-  } catch {
-    console.error("[auth/callback] Authenticated user profile sync failed");
+
+    if (existingBySupaId) {
+      await prisma.user.update({
+        where: { id: existingBySupaId.id },
+        data: { fullName, email: rawEmail, avatarUrl },
+      });
+    } else {
+      // 2. Fallback lookup by email to prevent P2002 unique constraint crash
+      const existingByEmail = await prisma.user.findUnique({
+        where: { email: rawEmail },
+      });
+
+      if (existingByEmail) {
+        await prisma.user.update({
+          where: { id: existingByEmail.id },
+          data: { supabaseId: user.id, fullName, avatarUrl },
+        });
+      } else {
+        await prisma.user.create({
+          data: {
+            supabaseId: user.id,
+            fullName,
+            email: rawEmail,
+            avatarUrl,
+          },
+        });
+      }
+    }
+  } catch (syncError) {\n    console.error("[auth/callback] Authenticated user profile sync failed:", syncError instanceof Error ? syncError.message : syncError);
     await supabase.auth.signOut();
     return loginError("profile_sync_failed");
   }
 
   return NextResponse.redirect(new URL(next, origin));
 }
+
