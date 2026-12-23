@@ -18,11 +18,23 @@ const SIZE_CLASSES = {
   xl: "w-20 h-20 text-[26px]",
 } as const;
 
+function getSafeAvatarUrl(url: string | null | undefined): string | null {
+  const trimmed = url?.trim();
+  if (!trimmed || !isSafeHttpUrl(trimmed)) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function UserAvatar({ name, email, avatarUrl, size = "md", className }: UserAvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const initials = getInitials(name, email);
-  const trimmedUrl = avatarUrl?.trim() || null;
-  const safeAvatarUrl = trimmedUrl && isSafeHttpUrl(trimmedUrl) ? trimmedUrl : null;
+  const safeAvatarUrl = getSafeAvatarUrl(avatarUrl);
   const showImage = Boolean(safeAvatarUrl && failedUrl !== safeAvatarUrl);
 
   if (showImage && safeAvatarUrl) {
