@@ -45,9 +45,62 @@ describe("landing footer links", () => {
     }
   });
 
-  it("does not leave placeholder href=\"#\" links in app/page.tsx", () => {
+  it("does not leave placeholder href=\"#\" links in the shared footer", () => {
+    const footerSource = readFileSync(
+      path.join(repoRoot, "components/landing/footer.tsx"),
+      "utf8"
+    );
     const landingSource = readFileSync(path.join(repoRoot, "app/page.tsx"), "utf8");
-    expect(landingSource).toContain("FOOTER_COLUMNS");
+    expect(footerSource).toContain("FOOTER_COLUMNS");
+    expect(footerSource).not.toMatch(/href=["']#["']/);
     expect(landingSource).not.toMatch(/href=["']#["']/);
   });
 });
+
+const MARKETING_PAGES = ["about", "contact", "features", "pricing"] as const;
+const SECONDARY_FOOTER_COPY =
+  "From scattered ideas to clear, collaborative project plans.";
+
+describe("shared main footer", () => {
+  it("keeps the homepage main footer markup in one shared component", () => {
+    const footerPath = path.join(repoRoot, "components/landing/footer.tsx");
+    expect(existsSync(footerPath)).toBe(true);
+
+    const footerSource = readFileSync(footerPath, "utf8");
+    expect(footerSource).toContain("FOOTER_COLUMNS");
+    expect(footerSource).toContain("FOOTER_SOCIAL_LINKS");
+    expect(footerSource).toContain("Contact Us");
+    expect(footerSource).toContain("BLUEPRINT");
+    expect(footerSource).toContain(
+      "From scattered ideas to crystal-clear project plans."
+    );
+    expect(footerSource).not.toContain(SECONDARY_FOOTER_COPY);
+  });
+
+  it("renders the shared main footer on the homepage and marketing shell", () => {
+    const landingSource = readFileSync(path.join(repoRoot, "app/page.tsx"), "utf8");
+    const shellSource = readFileSync(
+      path.join(repoRoot, "components/landing/marketing-shell.tsx"),
+      "utf8"
+    );
+
+    expect(landingSource).toContain("LandingFooter");
+    expect(landingSource).not.toMatch(/<footer\b/);
+    expect(shellSource).toContain("LandingFooter");
+    expect(shellSource).not.toMatch(/<footer\b/);
+    expect(shellSource).not.toContain(SECONDARY_FOOTER_COPY);
+  });
+
+  it("uses MarketingShell, and not a page-level footer, on public subpages", () => {
+    for (const page of MARKETING_PAGES) {
+      const source = readFileSync(
+        path.join(repoRoot, "app", page, "page.tsx"),
+        "utf8"
+      );
+      expect(source).toContain("MarketingShell");
+      expect(source).not.toMatch(/<footer\b/);
+      expect(source).not.toContain(SECONDARY_FOOTER_COPY);
+    }
+  });
+});
+
