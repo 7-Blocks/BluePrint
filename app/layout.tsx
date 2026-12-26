@@ -1,3 +1,4 @@
+﻿import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
@@ -12,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Blueprint — Turn ideas into projects everyone understands",
+  title: "Blueprint â€” Turn ideas into projects everyone understands",
   description:
     "Transform scattered client requirements into beautiful visual project plans. Organize features, connect workflows, collaborate, and get everyone on the same page.",
 };
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="min-h-full flex flex-col bg-[#090909] text-white antialiased">
+        <SmoothCursor />
         <CursorManager>{children}</CursorManager>
         <Toaster
           theme="dark"
@@ -41,3 +43,4 @@ export default function RootLayout({
     </html>
   );
 }
+
