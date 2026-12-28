@@ -456,7 +456,7 @@ function WorkflowHubNode({
           </div>
           <div
             className={cn(
-              "truncate text-[12px]",
+              "text-[12px] leading-snug break-words",
               isBlueprint ? "text-[#c4b5fd]" : "text-[#888]"
             )}
           >
