@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -483,24 +483,22 @@ function WorkflowStageNode({
   stage,
   variant,
   index,
-  prefersReducedMotion,
 }: {
   stage: WorkflowStage;
   variant: WorkflowVariant;
   index: number;
-  prefersReducedMotion: boolean | null;
 }) {
   const Icon = stage.icon;
   const isBlueprint = variant === "blueprint";
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{
         duration: 0.35,
-        delay: prefersReducedMotion ? 0 : index * 0.05,
+        delay: index * 0.05,
         ease: EASE_CURVE,
       }}
       className={cn(
@@ -608,12 +606,10 @@ function WorkflowCoverageBar({
   variant,
   label,
   hint,
-  prefersReducedMotion,
 }: {
   variant: WorkflowVariant;
   label: string;
   hint: string;
-  prefersReducedMotion: boolean | null;
 }) {
   const isBlueprint = variant === "blueprint";
 
@@ -649,7 +645,7 @@ function WorkflowCoverageBar({
       >
         {isBlueprint ? (
           <motion.div
-            initial={prefersReducedMotion ? false : { scaleX: 0.2 }}
+            initial={{ scaleX: 0.2 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.7, ease: EASE_CURVE }}
@@ -658,7 +654,7 @@ function WorkflowCoverageBar({
         ) : (
           <div className="flex h-full w-full items-center gap-1.5 px-0.5">
             <motion.div
-              initial={prefersReducedMotion ? false : { scaleX: 0.35 }}
+              initial={{ scaleX: 0.35 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.55, ease: EASE_CURVE }}
@@ -674,18 +670,12 @@ function WorkflowCoverageBar({
   );
 }
 
-function WorkflowColumn({
-  config,
-  prefersReducedMotion,
-}: {
-  config: WorkflowColumnConfig;
-  prefersReducedMotion: boolean | null;
-}) {
+function WorkflowColumn({ config }: { config: WorkflowColumnConfig }) {
   const isBlueprint = config.variant === "blueprint";
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.45, delay: isBlueprint ? 0.08 : 0, ease: EASE_CURVE }}
@@ -755,7 +745,6 @@ function WorkflowColumn({
               stage={stage}
               variant={config.variant}
               index={idx}
-              prefersReducedMotion={prefersReducedMotion}
             />
             <StepConnector variant={config.variant} />
           </li>
@@ -774,7 +763,6 @@ function WorkflowColumn({
         variant={config.variant}
         label={config.coverageLabel}
         hint={config.coverageHint}
-        prefersReducedMotion={prefersReducedMotion}
       />
     </motion.article>
   );
@@ -782,37 +770,31 @@ function WorkflowColumn({
 
 /** Side-by-side visual workflow comparison between traditional scoping and Blueprint. */
 export function ProblemSolutionWorkflow() {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
-    <section
-      aria-labelledby="problem-solution-heading"
-      className="border-t border-[#1a1a1a] px-4 py-24 sm:px-6"
-    >
-      <div className="mx-auto max-w-[1200px]">
-        <div className="mb-14 text-center sm:mb-16">
-          <h2
-            id="problem-solution-heading"
-            className="mb-4 text-[38px] font-semibold leading-tight tracking-[-2px] text-white sm:text-[56px] sm:tracking-[-2.5px]"
-          >
-            The old way doesn&apos;t work.
-          </h2>
-          <p className="mx-auto max-w-[520px] text-[16px] leading-relaxed text-[#999] sm:text-[17px]">
-            Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
-          </p>
-        </div>
+    <MotionConfig reducedMotion="user">
+      <section
+        aria-labelledby="problem-solution-heading"
+        className="border-t border-[#1a1a1a] px-4 py-24 sm:px-6"
+      >
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-14 text-center sm:mb-16">
+            <h2
+              id="problem-solution-heading"
+              className="mb-4 text-[38px] font-semibold leading-tight tracking-[-2px] text-white sm:text-[56px] sm:tracking-[-2.5px]"
+            >
+              The old way doesn&apos;t work.
+            </h2>
+            <p className="mx-auto max-w-[520px] text-[16px] leading-relaxed text-[#999] sm:text-[17px]">
+              Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-          <WorkflowColumn
-            config={TRADITIONAL_WORKFLOW}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-          <WorkflowColumn
-            config={BLUEPRINT_WORKFLOW}
-            prefersReducedMotion={prefersReducedMotion}
-          />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+            <WorkflowColumn config={TRADITIONAL_WORKFLOW} />
+            <WorkflowColumn config={BLUEPRINT_WORKFLOW} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }
