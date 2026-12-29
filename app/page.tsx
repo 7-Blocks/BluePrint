@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LandingFooter } from "@/components/landing/footer";
 import { LandingNav } from "@/components/landing/nav";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { InteractiveDemo } from "@/components/landing/interactive-demo";
+import { ProblemSolutionWorkflow } from "@/components/landing/problem-solution-workflow";
 import { Button } from "@/components/ui/button";
 import { EDUFLOW_PROJECT } from "@/lib/mock-data/projects";
 
@@ -46,52 +47,7 @@ export default function LandingPage() {
       </section>
 
       {/* Problem section */}
-      <section className="py-24 px-6 border-t border-[#1a1a1a]">
-        <div className="max-w-[1200px] mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-[42px] sm:text-[56px] font-semibold text-white tracking-[-2.5px] leading-tight mb-4">
-              The old way doesn&apos;t work.
-            </h2>
-            <p className="text-[17px] text-[#999] max-w-[480px] mx-auto">
-              Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            {/* Traditional */}
-            <div className="bg-[#141414] border border-[#262626] rounded-[20px] p-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 mb-6">
-                <span className="text-[12px] font-medium text-red-400">Traditional process</span>
-              </div>
-              <div className="space-y-3">
-                {["Endless back-and-forth messages", "Confusing Word documents", "Unclear requirements", "Repeated revisions", "Scope creep", "Missed deadlines"].map((item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <div className="w-5 h-5 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center flex-shrink-0">
-                      <span className="text-[10px] text-red-400">✕</span>
-                    </div>
-                    <span className="text-[15px] text-[#999]">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Blueprint */}
-            <div className="bg-[#6a4cf5]/10 border border-[#6a4cf5]/20 rounded-[20px] p-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6a4cf5]/20 border border-[#6a4cf5]/30 mb-6">
-                <span className="text-[12px] font-medium text-[#a78bfa]">With Blueprint</span>
-              </div>
-              <div className="space-y-3">
-                {["Structured visual requirements", "Interactive project maps", "Clear feature definitions", "Organized client feedback", "Approved scope document", "Everyone aligned from day one"].map((item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <div className="w-5 h-5 rounded-full bg-[#22c55e]/10 border border-[#22c55e]/20 flex items-center justify-center flex-shrink-0">
-                      <Check size={10} className="text-[#22c55e]" />
-                    </div>
-                    <span className="text-[15px] text-white">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ProblemSolutionWorkflow />
 
       {/* How it works */}
       <section id="how-it-works" className="scroll-mt-16 py-24 px-6 border-t border-[#1a1a1a]">

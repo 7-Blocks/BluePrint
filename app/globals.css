@@ -101,5 +101,16 @@ body {
 /* Animations */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes workflow-dash { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+@keyframes workflow-flow-y {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { transform: translateY(18px); opacity: 0; }
+}
 .animate-fade-in { animation: fadeIn 0.3s ease forwards; }
 .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .animate-workflow-dash { animation: workflow-dash 1.8s linear infinite; }
+  .animate-workflow-flow-y { animation: workflow-flow-y 2.2s ease-in-out infinite; }
+}
