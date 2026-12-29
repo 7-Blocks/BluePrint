@@ -1,6 +1,6 @@
 "use client";
 
-import { MotionConfig, motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -61,7 +61,7 @@ interface WorkflowColumnConfig {
 
 const SOURCE_TILE_X = [50, 150, 250, 350, 450, 550];
 const HUB_CENTER_X = 300;
-const EASE_CURVE = [0.22, 1, 0.36, 1] as const;
+const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 const TRADITIONAL_WORKFLOW: WorkflowColumnConfig = {
   variant: "traditional",
@@ -447,11 +447,11 @@ function WorkflowHubNode({
           </div>
         ) : (
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-red-500/20 bg-red-500/10 text-red-400">
-            <Unlink2 className="h-4 w-4" strokeWidth={1.9} />
+            <Unlink2 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
           </div>
         )}
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold tracking-tight text-white">
+          <div className="text-[14px] font-semibold leading-snug tracking-tight text-white break-words">
             {title}
           </div>
           <div
@@ -492,15 +492,9 @@ function WorkflowStageNode({
   const isBlueprint = variant === "blueprint";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{
-        duration: 0.35,
-        delay: index * 0.05,
-        ease: EASE_CURVE,
-      }}
+    <div
+      data-reveal="stage"
+      data-reveal-delay={index * 50}
       className={cn(
         "group flex items-center gap-3 rounded-[12px] border px-3.5 py-3 transition-all duration-200",
         isBlueprint
@@ -545,7 +539,7 @@ function WorkflowStageNode({
       </div>
 
       <StatusIndicator status={stage.status} />
-    </motion.div>
+    </div>
   );
 }
 
@@ -644,20 +638,14 @@ function WorkflowCoverageBar({
         aria-hidden="true"
       >
         {isBlueprint ? (
-          <motion.div
-            initial={{ scaleX: 0.2 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.7, ease: EASE_CURVE }}
+          <div
+            data-reveal="bar-full"
             className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#6a4cf5] via-[#0099ff] to-[#22c55e]"
           />
         ) : (
           <div className="flex h-full w-full items-center gap-1.5 px-0.5">
-            <motion.div
-              initial={{ scaleX: 0.35 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, ease: EASE_CURVE }}
+            <div
+              data-reveal="bar-partial"
               className="h-full w-[22%] origin-left rounded-full bg-red-400/75"
             />
             <span className="h-full w-[8%] rounded-full bg-red-500/30" />
@@ -674,11 +662,9 @@ function WorkflowColumn({ config }: { config: WorkflowColumnConfig }) {
   const isBlueprint = config.variant === "blueprint";
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.45, delay: isBlueprint ? 0.08 : 0, ease: EASE_CURVE }}
+    <article
+      data-reveal="column"
+      data-reveal-delay={isBlueprint ? 80 : 0}
       aria-labelledby={`workflow-heading-${config.variant}`}
       className={cn(
         "relative flex flex-col overflow-hidden rounded-[22px] border p-5 sm:p-7",
@@ -764,37 +750,112 @@ function WorkflowColumn({ config }: { config: WorkflowColumnConfig }) {
         label={config.coverageLabel}
         hint={config.coverageHint}
       />
-    </motion.article>
+    </article>
   );
 }
 
 /** Side-by-side visual workflow comparison between traditional scoping and Blueprint. */
 export function ProblemSolutionWorkflow() {
-  return (
-    <MotionConfig reducedMotion="user">
-      <section
-        aria-labelledby="problem-solution-heading"
-        className="border-t border-[#1a1a1a] px-4 py-24 sm:px-6"
-      >
-        <div className="mx-auto max-w-[1200px]">
-          <div className="mb-14 text-center sm:mb-16">
-            <h2
-              id="problem-solution-heading"
-              className="mb-4 text-[38px] font-semibold leading-tight tracking-[-2px] text-white sm:text-[56px] sm:tracking-[-2.5px]"
-            >
-              The old way doesn&apos;t work.
-            </h2>
-            <p className="mx-auto max-w-[520px] text-[16px] leading-relaxed text-[#999] sm:text-[17px]">
-              Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
-            </p>
-          </div>
+  const sectionRef = useRef<HTMLElement>(null);
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-            <WorkflowColumn config={TRADITIONAL_WORKFLOW} />
-            <WorkflowColumn config={BLUEPRINT_WORKFLOW} />
-          </div>
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (
+      !root ||
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
+    const animations: Animation[] = [];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          observer.unobserve(el);
+
+          if (typeof el.animate !== "function") continue;
+
+          const kind = el.dataset.reveal;
+          const delay = Number(el.dataset.revealDelay ?? 0);
+
+          if (kind === "bar-full" || kind === "bar-partial") {
+            animations.push(
+              el.animate(
+                [
+                  { transform: `scaleX(${kind === "bar-full" ? 0.2 : 0.35})` },
+                  { transform: "scaleX(1)" },
+                ],
+                {
+                  duration: kind === "bar-full" ? 700 : 550,
+                  easing: REVEAL_EASING,
+                  fill: "backwards",
+                }
+              )
+            );
+          } else {
+            const offsetY = kind === "column" ? 16 : 10;
+            animations.push(
+              el.animate(
+                [
+                  { opacity: 0, transform: `translateY(${offsetY}px)` },
+                  { opacity: 1, transform: "translateY(0)" },
+                ],
+                {
+                  duration: kind === "column" ? 450 : 350,
+                  delay,
+                  easing: REVEAL_EASING,
+                  fill: "backwards",
+                }
+              )
+            );
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    for (const target of targets) {
+      observer.observe(target);
+    }
+
+    return () => {
+      observer.disconnect();
+      for (const animation of animations) {
+        animation.cancel();
+      }
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-labelledby="problem-solution-heading"
+      className="border-t border-[#1a1a1a] px-4 py-24 sm:px-6"
+    >
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-14 text-center sm:mb-16">
+          <h2
+            id="problem-solution-heading"
+            className="mb-4 text-[38px] font-semibold leading-tight tracking-[-2px] text-white sm:text-[56px] sm:tracking-[-2.5px]"
+          >
+            The old way doesn&apos;t work.
+          </h2>
+          <p className="mx-auto max-w-[520px] text-[16px] leading-relaxed text-[#999] sm:text-[17px]">
+            Vague requirements lead to missed deadlines, scope creep, and frustrated clients.
+          </p>
         </div>
-      </section>
-    </MotionConfig>
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+          <WorkflowColumn config={TRADITIONAL_WORKFLOW} />
+          <WorkflowColumn config={BLUEPRINT_WORKFLOW} />
+        </div>
+      </div>
+    </section>
   );
 }
