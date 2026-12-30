@@ -219,6 +219,7 @@ export function useCollaboration(projectId: string) {
 
     return () => {
       active = false;
+      setGraphProjectId(null);
       providerRef.current?.destroy();
       idbRef.current?.destroy();
       ydocRef.current?.destroy();

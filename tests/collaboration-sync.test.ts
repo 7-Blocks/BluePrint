@@ -245,6 +245,24 @@ describe("useCollaboration graphReady lifecycle", () => {
     expect(restored.edges.map((e) => e.id)).toEqual(["ab"]);
   });
 
+  it("waits for a fresh document when returning before the next project syncs", async () => {
+    renderHook("proj-1");
+    await instances[0].resolveSession();
+    instances[0].providerSynced();
+    expect(renderHook("proj-1").graphReady).toBe(true);
+
+    renderHook("proj-2");
+    await instances[1].resolveSession();
+    instances[1].ydoc.getMap("nodes").set("b", sampleNodeB);
+    expect(renderHook("proj-1").graphReady).toBe(false);
+
+    await instances[2].resolveSession();
+    instances[2].providerSynced();
+    const returned = renderHook("proj-1");
+    expect(returned.graphReady).toBe(true);
+    expect(returned.nodes).toEqual([]);
+  });
+
   it("resets graphReady on project switch and ignores late callbacks from the previous project", async () => {
     renderHook("proj-1");
     const first = instances[0];
