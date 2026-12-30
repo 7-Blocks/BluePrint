@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import * as Y from "yjs";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import { IndexeddbPersistence } from "y-indexeddb";
 import type { Node, Edge } from "@xyflow/react";
 import type { CanvasNode, CanvasEdge } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { getVisibleEdges } from "./visible-edges";
 
 export type CollabUser = {
   id: string;
@@ -64,6 +65,7 @@ export function useCollaboration(projectId: string) {
 
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const visibleEdges = useMemo(() => getVisibleEdges(nodes, edges), [nodes, edges]);
   const [awareness, setAwareness] = useState<CollabUser[]>([]);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("connecting");
   const [connected, setConnected] = useState(false);
@@ -299,7 +301,7 @@ export function useCollaboration(projectId: string) {
   }, []);
 
   return {
-    nodes, edges, awareness, saveStatus, connected, currentUser, role,
+    nodes, edges: visibleEdges, awareness, saveStatus, connected, currentUser, role,
     addNode, updateNode, deleteNode, addEdge, deleteEdge,
     updateNodePosition, syncNode, setCursor, setSelectedNode, initFromSnapshot,
   };
