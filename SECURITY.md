@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-We currently provide security updates for the latest version of Kepler.
+We currently provide security updates for the latest version of BluePrint.
 
 | Version | Supported |
 | ------- | --------- |
