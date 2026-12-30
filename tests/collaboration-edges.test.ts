@@ -48,4 +48,26 @@ describe("getVisibleEdges", () => {
     nodes.set("b", { id: "b" });
     expect(visible()).toEqual([keep, link]);
   });
+
+  it("hides an unresolved edge when all nodes are deleted concurrently", () => {
+    const base = new Y.Doc();
+    for (const id of ["a", "b"]) base.getMap("nodes").set(id, { id });
+
+    const seed = Y.encodeStateAsUpdate(base);
+    const vector = Y.encodeStateVector(base);
+    const deleting = replica(seed);
+    const connecting = replica(seed);
+    deleting.getMap("nodes").delete("a");
+    deleting.getMap("nodes").delete("b");
+    connecting.getMap("edges").set(link.id, link);
+
+    Y.applyUpdate(base, Y.encodeStateAsUpdate(deleting, vector));
+    Y.applyUpdate(base, Y.encodeStateAsUpdate(connecting, vector));
+
+    const nodes = Array.from(base.getMap<{ id: string }>("nodes").values());
+    const edges = Array.from(base.getMap<typeof link>("edges").values());
+    expect(nodes).toEqual([]);
+    expect(edges).toEqual([link]);
+    expect(getVisibleEdges(nodes, edges)).toEqual([]);
+  });
 });
