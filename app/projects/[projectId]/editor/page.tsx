@@ -323,7 +323,14 @@ function EditorCanvas() {
             collab.setCursor(pendingCursor.current);
             cursorFrame.current = null;
           });
-        }} onPointerLeave={() => collab.setCursor(null)}>
+        }} onPointerLeave={() => {
+          if (cursorFrame.current !== null) {
+            cancelAnimationFrame(cursorFrame.current);
+            cursorFrame.current = null;
+          }
+          pendingCursor.current = null;
+          collab.setCursor(null);
+        }}>
           {firstVisit && nodes.length > 0 && (
             <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 bg-[#141414] border border-[#262626] rounded-full px-4 py-2 pointer-events-none">
               <span className="text-[12px] text-[#999]">Click a block to select · Drag to move · Connect handles to link</span>
