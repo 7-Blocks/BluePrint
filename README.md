@@ -44,275 +44,173 @@
   </a>
 </p>
 
-
-
 # Blueprint
 
-Blueprint is an AI-powered project scoping platform designed to simplify the process of transforming ideas into actionable software project plans.
+**Blueprint is an open-source project scoping platform that turns a rough idea into a visual project plan of pages, features, user roles and workflows, which your team and clients can review before development begins.**
 
-Planning a software project often involves scattered requirements, unclear communication, missing documentation, and frequent changes in project scope.
+Software projects often start with requirements scattered across chats, emails and documents, which leads to unclear expectations and scope creep. Blueprint brings them into one workspace. Describe your idea, get a starting structure, refine it on an interactive canvas with your collaborators, and agree on the scope.
 
-Blueprint brings these elements together in one workspace.
+Find out more at [https://blueprint.7block.in/](https://blueprint.7block.in/).
 
-Users can describe their ideas, organize requirements with AI assistance, visualize application pages, connect workflows, collaborate with stakeholders, and review project scope before development begins.
+## Features
 
-**Our goal is simple: Make project planning easier, clearer, and more collaborative.**
+### Planning
 
-## ✨ Key Features
+* Guided project creation from a plain-English idea
+* Starting structure of pages, features, roles and workflows (currently template and keyword based; LLM-powered extraction is planned)
+* Interactive visual canvas to add, connect and organize blocks
 
-| Feature | Description |
-|---|---|
-| 🧠 AI Requirement Extraction | Transform natural-language ideas into structured project requirements. |
-| 🗺️ Visual Project Mapping | Understand application structure through visual page maps. |
-| 🔗 Connected Workflows | Visualize relationships between pages, features, and workflows. |
-| 📝 Requirement Management | Organize and refine project specifications. |
-| 👥 Collaboration | Support project sharing, contextual comments, and feedback. |
-| 🕒 Version History | Track project changes and compare different versions. |
-| ✅ Scope Approval | Help clients and developers review and confirm project requirements. |
+### Collaboration
 
-## 🔄 How It Works
+* Real-time editing with live cursors and presence
+* Email invitations with role-based access
+* Comments, review and scope approval
+* Version history
+
+> **Project status:** Blueprint is in active development. Project storage and live editing use the database, while the review, approval, version and share pages still use browser storage. Moving them to the backend is a great area to contribute.
+
+## Demonstration
+
+<p align="center">
+  <a href="https://blueprint.7block.in/share/share-eduflow-demo">
+    <img src="public/screen.png" alt="Blueprint visual project editor" width="100%">
+  </a>
+</p>
+
+## Technology Stack
+
+| Component          | Technology                |
+| ------------------ | ------------------------- |
+| Framework          | Next.js 16, React 19      |
+| Language           | TypeScript                |
+| Canvas             | React Flow                |
+| State Management   | Zustand                   |
+| Styling            | Tailwind CSS 4            |
+| Animation          | Motion, GSAP              |
+| Database           | PostgreSQL with Prisma    |
+| Authentication     | Supabase Auth             |
+| Real-time Sync     | Yjs, Hocuspocus           |
+| Email              | Resend                    |
+| Testing            | Vitest                    |
+| Deployment         | Render (collab server)    |
+
+## High Level Architecture
 
 ```mermaid
-flowchart TD
-    A["💡 Describe Your Idea"] --> B["🧠 AI Requirement Extraction"]
-    B --> C["📋 Structured Requirements"]
-    C --> D["🗺️ Visual Project Mapping"]
-    D --> E["🔗 Connect Workflows"]
-    E --> F["👥 Collaborate & Review"]
-    F --> G["✅ Approve Project Scope"]
-
-    style A fill:#EEF2FF,stroke:#6366F1,color:#312E81
-    style B fill:#F3E8FF,stroke:#9333EA,color:#581C87
-    style C fill:#DBEAFE,stroke:#3B82F6,color:#1E3A8A
-    style D fill:#E0E7FF,stroke:#6366F1,color:#312E81
-    style E fill:#CCFBF1,stroke:#14B8A6,color:#134E4A
-    style F fill:#FCE7F3,stroke:#EC4899,color:#831843
-    style G fill:#DCFCE7,stroke:#22C55E,color:#14532D
+flowchart LR
+    U["Browser"] -->|pages and API| N["Next.js app"]
+    U <-->|WebSocket| H["Hocuspocus server"]
+    N --> S["Supabase Auth"]
+    H --> S
+    N --> P[("PostgreSQL")]
+    H --> P
+    N --> R["Resend"]
 ```
 
-## 🛠️ Technology Stack
+## Development
 
-Blueprint uses a modern web application architecture with AI-assisted capabilities.
+### Setup
 
-The exact technology versions and dependencies should be referenced from the repository's package manifests.
+**Prerequisites:** Git, Node.js 22.12 or newer, npm and a [Supabase](https://supabase.com/) project (or your own PostgreSQL database plus Supabase Auth).
 
-| Layer | Purpose |
-|---|---|
-| Frontend | User interface and interactive experiences |
-| Backend | Application logic and API services |
-| Database | Project and user data management |
-| AI Integration | Requirement extraction and intelligent processing |
-| Authentication | User identity and access management |
-| Deployment | Application hosting and delivery |
+1. Fork the repository, then clone your fork:
 
-## 🚀 Getting Started
+   ```bash
+   git clone https://github.com/<your-username>/BluePrint.git
+   cd BluePrint
+   ```
 
-Want to contribute to Blueprint? Follow these steps to set up your development environment.
+2. Install dependencies:
 
-### Prerequisites
+   ```bash
+   npm install
+   ```
 
-- Git
-- Node.js (version specified by the repository)
-- npm, pnpm, or the package manager used by the repository
-- A code editor such as VS Code
+3. Create your environment file and fill in the values:
 
-### 1. Fork the Repository
+   ```bash
+   cp .env.example .env.local
+   ```
 
-Fork the Blueprint repository on GitHub.
+4. Set up the database:
 
-### 2. Clone Your Fork
+   ```bash
+   npm run db:generate
+   npm run db:deploy
+   ```
+
+5. In Supabase, add `http://localhost:3000/api/auth/callback` to the allowed redirect URLs.
+
+6. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+7. In a second terminal, start the collaboration server (needed to save canvas edits):
+
+   ```bash
+   npx dotenv -e .env.local -- node collab-server/server.js
+   ```
+
+8. Open <http://localhost:3000>.
+
+### Project Structure
+
+| Path             | Responsibility                      |
+| ---------------- | ----------------------------------- |
+| `app/`           | Pages and API routes                |
+| `components/`    | UI, landing and editor components   |
+| `lib/`           | Auth, database, collaboration, email |
+| `store/`         | Zustand store                       |
+| `prisma/`        | Database schema and migrations      |
+| `collab-server/` | Real-time collaboration server      |
+| `tests/`         | Unit tests                          |
+
+### Working with AI Coding Agents
+
+Start with [`AGENTS.md`](AGENTS.md). This project uses a newer Next.js version, so agents should read its bundled docs before writing code. You remain the author of everything you submit, so read your diff before opening a PR.
+
+### Testing
+
+Run these before opening a PR:
 
 ```bash
-git clone <your-fork-url>
-cd <repository-directory>
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
 ```
 
-### 3. Add Upstream Remote
+### Additional Resources
 
-```bash
-git remote add upstream <original-repository-url>
-```
+* [Next.js Documentation](https://nextjs.org/docs)
+* [React Flow Documentation](https://reactflow.dev/)
+* [Prisma Documentation](https://www.prisma.io/docs)
+* [Supabase Documentation](https://supabase.com/docs)
+* [Hocuspocus Documentation](https://tiptap.dev/docs/hocuspocus/introduction)
 
-### 4. Install Dependencies
+## Want to Contribute?
 
-Use the package manager corresponding to the repository's lockfile.
+1. Read [CONTRIBUTING.md](./CONTRIBUTING.md).
+2. Find an [open issue](https://github.com/7-Blocks/BluePrint/issues), or open one to discuss your idea first.
+3. Keep your pull request focused, link the issue and add screenshots for UI changes.
 
-```bash
-npm install
-```
+Found a security problem? Please report it privately as described in [SECURITY.md](./SECURITY.md).
 
-### 5. Configure Environment Variables
+Don't forget to star this repository if you find it useful! ⭐
 
-Create your local environment file using the provided example:
+Our Code of Conduct: [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
 
-```bash
-cp .env.example .env.local
-```
+## License
 
-Configure the required credentials and services. Never commit secrets or API keys.
+This project is licensed under the GNU General Public License v3.0.
+See the [LICENSE](LICENSE) file for details.
 
-### 6. Start Development Server
+## Thanks To All Contributors
 
-Check the available scripts in `package.json`. For an npm-based development script:
+Thanks a lot for spending your time helping Blueprint grow. Keep rocking 🥂
 
-```bash
-npm run dev
-```
+[![Contributors](https://contrib.rocks/image?repo=7-Blocks/BluePrint)](https://github.com/7-Blocks/BluePrint/graphs/contributors)
 
-Open the local development URL displayed in your terminal.
-
-> **Note:** Follow the actual repository configuration and documentation for environment variables, database setup, and additional services.
-
----
-
-## 📂 Project Structure
-
-The following is a conceptual guide. Refer to the actual repository directories when navigating the codebase.
-
-| Directory / File | Responsibility |
-|---|---|
-| `app/` or `src/app/` | Application pages and routing |
-| `components/` | Reusable UI components |
-| `lib/` | Shared utilities and configurations |
-| `services/` | API integration and application services |
-| `hooks/` | Reusable React hooks |
-| `types/` | TypeScript types and interfaces |
-| `public/` | Static assets and images |
-| `package.json` | Dependencies and development scripts |
-| `.env.example` | Environment configuration template |
-
-## 🤝 Contributing
-
-We welcome developers, designers, testers, and open-source enthusiasts to contribute to Blueprint.
-
-Whether you're fixing a bug, improving the UI, building a new feature, or improving documentation, your contributions help make Blueprint better.
-
-### Contribution Areas
-
-| Area | Opportunities |
-|---|---|
-| Frontend Development | React components, pages, and interactions |
-| UI/UX Design | Responsive layouts and accessibility |
-| AI Integration | Requirement extraction and AI experiences |
-| Visualization | Interactive project maps and workflows |
-| Collaboration | Comments, sharing, and review interfaces |
-| Performance | Rendering and loading optimizations |
-| Testing | Bug fixes and automated testing |
-| Documentation | Developer guides and documentation |
-
-### Contribution Workflow
-
-**1.** Find an existing issue or discuss a new idea.
-
-**2.** Fork the repository.
-
-**3.** Create a new branch.
-
-```bash
-git checkout -b feature/your-feature-name
-```
-
-**4.** Make your changes and test them.
-
-**5.** Commit your changes.
-
-```bash
-git add .
-git commit -m "feat: describe your changes"
-```
-
-**6.** Push your branch.
-
-```bash
-git push origin feature/your-feature-name
-```
-
-**7.** Open a Pull Request against the appropriate upstream branch.
-
-### Branch Naming Convention
-
-| Type | Example |
-|---|---|
-| Feature | `feature/project-onboarding` |
-| Bug Fix | `fix/signup-validation` |
-| Enhancement | `enhancement/project-editor` |
-| Documentation | `docs/update-readme` |
-| Refactoring | `refactor/reusable-components` |
-
-### Pull Request Guidelines
-
-- Keep changes focused and relevant.
-- Follow existing coding conventions.
-- Avoid unnecessary dependencies.
-- Test your implementation.
-- Include screenshots for UI changes.
-- Link the related GitHub issue.
-- Clearly explain what you changed and why.
-
-Please check the repository's `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` if available.
-
-## 🐛 Found a Bug?
-
-Help us improve Blueprint by reporting reproducible issues.
-
-When creating a bug report, include:
-
-- A clear issue description.
-- Steps to reproduce.
-- Expected behaviour.
-- Actual behaviour.
-- Browser and environment details.
-- Screenshots or error logs, if applicable.
-
-Before opening an issue, check whether someone has already reported it.
-
-## 💡 Have a Feature Idea?
-
-We appreciate ideas that improve the Blueprint experience.
-
-When proposing a feature, explain:
-
-- What problem it solves.
-- Why the feature is useful.
-- How you imagine it working.
-- Any relevant design or implementation references.
-
-## 🗺️ Roadmap
-
-Some areas we're interested in improving:
-
-- [ ] Better first-time user onboarding.
-- [ ] Improved project creation experience.
-- [ ] Enhanced AI-generated requirement review.
-- [ ] More powerful visual project editor.
-- [ ] Editable page and feature properties.
-- [ ] Interactive workflow connections.
-- [ ] Improved client-facing project previews.
-- [ ] Advanced version comparison.
-- [ ] Better scope review and approval experiences.
-- [ ] Accessibility and performance improvements.
-
-*Roadmap items represent development directions and are subject to change.*
-
-## 🔐 Security
-
-We take security seriously.
-
-If you discover a security vulnerability, please report it privately to the project maintainers rather than publishing exploitable details in a public GitHub issue.
-
-Never commit credentials, API keys, tokens, or sensitive configuration files.
-
-## 📜 License
-
-Please refer to the repository's `LICENSE` file for licensing information and applicable usage terms.
-
----
-
-## 🏢 Built by 7Blocks
-
-<div align="center">
-
-### 7Blocks
-**We Make Software That Solves Pain Points.**
-
-🌐 [Website](https://7block.in/) · 💻 [GitHub](https://github.com/7-Blocks) · 🚀 [Blueprint](https://blueprint.7block.in/)
+© 2026 7Blocks
