@@ -1,4 +1,4 @@
-export interface FooterLinkItem {
+﻿export interface FooterLinkItem {
   label: string;
   href?: string;
   external?: boolean;
@@ -48,8 +48,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Legal",
     links: [
-      { label: "Privacy", comingSoon: true },
-      { label: "Terms", comingSoon: true },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms & Conditions", href: "/terms-and-conditions" },
       { label: "Cookies", comingSoon: true },
     ],
   },
