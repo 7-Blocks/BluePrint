@@ -125,6 +125,8 @@ export function isSafeHttpUrl(value: string): boolean {
 
 export function slugifyWorkspace(input: string): string {
   const normalized = input
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")

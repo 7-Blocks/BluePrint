@@ -26,6 +26,11 @@ describe("profile-settings helpers", () => {
     expect(slugifyWorkspace("Alex & Co. Design")).toBe("alex-co-design");
   });
 
+  it("keeps the base letter of accented characters in slugs", () => {
+    expect(slugifyWorkspace("José's Workspace")).toBe("jose-s-workspace");
+    expect(slugifyWorkspace("Zoë Café")).toBe("zoe-cafe");
+  });
+
   it("computes initials from full name or email", () => {
     expect(getInitials("Alex Rivera", "alex@example.com")).toBe("AR");
     expect(getInitials("Radha", "radha@example.com")).toBe("RA");
