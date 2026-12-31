@@ -72,7 +72,7 @@ function makeInitialNodes(isPlaying: boolean, connectedIds: Set<string>): ScopeN
   }));
 }
 
-export function ScopeBuilderGame() {
+export function ScopeBuilderGame({ isStandalone = false }: { isStandalone?: boolean }) {
   const [gameState, setGameState] = useState<GameState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [score, setScore] = useState(0);
@@ -195,14 +195,17 @@ export function ScopeBuilderGame() {
       {/* Header */}
       <header className="text-center">
         <h1 className="text-6xl font-bold tracking-tight text-white sm:text-7xl">
-          404
+          {isStandalone ? "Scope Builder" : "404"}
         </h1>
         <p className="mt-2 text-lg font-medium text-violet-300">
-          Oops! This page is out of scope.
+          {isStandalone
+            ? "Fix the broken workflow."
+            : "Oops! This page is out of scope."}
         </p>
         <p className="mx-auto mt-1 max-w-xl text-sm text-zinc-400">
-          The page you&apos;re looking for isn&apos;t in our project map. While we find
-          the missing route, help us fix this broken workflow!
+          {isStandalone
+            ? "Connect the nodes in order to restore the project map."
+            : "The page you\u2019re looking for isn\u2019t in our project map. While we find the missing route, help us fix this broken workflow!"}
         </p>
       </header>
 
