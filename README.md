@@ -211,6 +211,6 @@ See the [LICENSE](LICENSE) file for details.
 
 Thanks a lot for spending your time helping Blueprint grow. Keep rocking 🥂
 
-[![Contributors](https://contrib.rocks/image?repo=7-Blocks/BluePrint)](https://github.com/7-Blocks/BluePrint/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=krishkhinchi/BluePrint)](https://github.com/7-Blocks/BluePrint/graphs/contributors)
 
 © 2026 7Blocks
