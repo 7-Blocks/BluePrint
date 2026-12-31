@@ -54,11 +54,15 @@ export function LandingNav() {
   return (
     <nav
       aria-label="Primary"
-      className={`fixed top-0 left-0 right-0 z-50 h-14 flex items-center transition-all duration-300 ${
-        scrolled ? "bg-[#090909]/95 backdrop-blur-md border-b border-[#1a1a1a]" : "bg-transparent"
-      }`}
+      className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6"
     >
-      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 min-w-0">
+      <div
+        className={`w-full h-14 px-5 sm:px-6 flex items-center justify-between gap-4 min-w-0 rounded-full border transition-all duration-300 ${
+          scrolled
+            ? "bg-[#090909]/95 backdrop-blur-md border-[#2a2a2a]"
+            : "bg-[#090909]/80 backdrop-blur-md border-[#1f1f1f]"
+        }`}
+      >
         {/* Logo */}
         <Link href="/" className="flex items-center shrink-0" onClick={closeMobileMenu}>
           <BrandLogo size="md" eager />
@@ -109,7 +113,7 @@ export function LandingNav() {
       {mobileOpen && (
         <div
           id={MOBILE_MENU_ID}
-          className="absolute top-14 left-0 right-0 w-full max-w-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overflow-x-hidden bg-[#090909] border-b border-[#1a1a1a] px-4 pt-3 pb-4 flex flex-col gap-1 md:hidden"
+          className="absolute top-[calc(3.5rem+0.5rem)] left-3 right-3 sm:left-6 sm:right-6 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overflow-x-hidden bg-[#090909]/95 backdrop-blur-md border border-[#1f1f1f] rounded-2xl px-4 pt-3 pb-4 flex flex-col gap-1 md:hidden"
         >
           {links.map((l) => (
             <Link
