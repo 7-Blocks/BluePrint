@@ -194,9 +194,24 @@ function SharedEditorContent({ project }: { project: Project }) {
   }));
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const updateHistoryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nodeRemoveBatchRef = useRef(false);
 
-  const handleUndo = useCallback(() => dispatch({ type: "UNDO" }), []);
-  const handleRedo = useCallback(() => dispatch({ type: "REDO" }), []);
+  const resetPropertyEditGroup = useCallback(() => {
+    if (updateHistoryTimerRef.current) {
+      clearTimeout(updateHistoryTimerRef.current);
+      updateHistoryTimerRef.current = null;
+    }
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    resetPropertyEditGroup();
+    dispatch({ type: "UNDO" });
+  }, [resetPropertyEditGroup]);
+
+  const handleRedo = useCallback(() => {
+    resetPropertyEditGroup();
+    dispatch({ type: "REDO" });
+  }, [resetPropertyEditGroup]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -229,39 +244,68 @@ function SharedEditorContent({ project }: { project: Project }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleUndo, handleRedo]);
 
-  const onNodesChange = useCallback((changes: NodeChange[]) => {
-    const hasRemove = changes.some((c) => c.type === "remove");
-    dispatch({ type: "APPLY_NODE_CHANGES", changes, recordHistory: hasRemove });
-  }, []);
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      const hasRemove = changes.some((c) => c.type === "remove");
+      if (hasRemove) {
+        resetPropertyEditGroup();
+        if (!nodeRemoveBatchRef.current) {
+          nodeRemoveBatchRef.current = true;
+          dispatch({ type: "PUSH_HISTORY" });
+          queueMicrotask(() => {
+            nodeRemoveBatchRef.current = false;
+          });
+        }
+      }
+      dispatch({ type: "APPLY_NODE_CHANGES", changes, recordHistory: false });
+    },
+    [resetPropertyEditGroup]
+  );
 
-  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
-    const hasRemove = changes.some((c) => c.type === "remove");
-    dispatch({ type: "APPLY_EDGE_CHANGES", changes, recordHistory: hasRemove });
-  }, []);
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      const hasRemove = changes.some((c) => c.type === "remove");
+      if (hasRemove) {
+        resetPropertyEditGroup();
+      }
+      const shouldRecord = hasRemove && !nodeRemoveBatchRef.current;
+      dispatch({ type: "APPLY_EDGE_CHANGES", changes, recordHistory: shouldRecord });
+    },
+    [resetPropertyEditGroup]
+  );
 
   const onNodeDragStart = useCallback(() => {
+    resetPropertyEditGroup();
     dispatch({ type: "PUSH_HISTORY" });
-  }, []);
+  }, [resetPropertyEditGroup]);
 
-  const onConnect = useCallback((connection: Connection) => {
-    dispatch({ type: "CONNECT", connection });
-  }, []);
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      resetPropertyEditGroup();
+      dispatch({ type: "CONNECT", connection });
+    },
+    [resetPropertyEditGroup]
+  );
 
-  const handleAddNode = useCallback((type: NodeType, label: string, desc: string) => {
-    const id = generateId();
-    const newNode: Node = {
-      id,
-      type,
-      position: { x: 250 + Math.random() * 120, y: 180 + Math.random() * 120 },
-      data: {
-        label,
-        description: desc,
-        status: "draft",
-      },
-    };
-    dispatch({ type: "ADD_NODE", node: newNode });
-    setSelectedNodeId(id);
-  }, []);
+  const handleAddNode = useCallback(
+    (type: NodeType, label: string, desc: string) => {
+      resetPropertyEditGroup();
+      const id = generateId();
+      const newNode: Node = {
+        id,
+        type,
+        position: { x: 250 + Math.random() * 120, y: 180 + Math.random() * 120 },
+        data: {
+          label,
+          description: desc,
+          status: "draft",
+        },
+      };
+      dispatch({ type: "ADD_NODE", node: newNode });
+      setSelectedNodeId(id);
+    },
+    [resetPropertyEditGroup]
+  );
 
   const handleUpdateNode = useCallback(
     (id: string, data: Partial<CanvasNode["data"]>) => {
@@ -278,10 +322,14 @@ function SharedEditorContent({ project }: { project: Project }) {
     []
   );
 
-  const handleDeleteNode = useCallback((id: string) => {
-    dispatch({ type: "DELETE_NODE", id });
-    setSelectedNodeId((curr) => (curr === id ? null : curr));
-  }, []);
+  const handleDeleteNode = useCallback(
+    (id: string) => {
+      resetPropertyEditGroup();
+      dispatch({ type: "DELETE_NODE", id });
+      setSelectedNodeId((curr) => (curr === id ? null : curr));
+    },
+    [resetPropertyEditGroup]
+  );
 
   const selectedCanvasNode: CanvasNode | null = useMemo(() => {
     if (!selectedNodeId) return null;
