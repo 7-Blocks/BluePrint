@@ -57,7 +57,7 @@ export function LandingNav() {
       className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6"
     >
       <div
-        className={`w-full h-14 px-5 sm:px-6 flex items-center justify-between gap-4 min-w-0 rounded-full border transition-all duration-300 ${
+        className={`w-full h-14 px-5 sm:px-6 flex items-center justify-between gap-4 min-w-0 rounded-2xl border transition-all duration-300 ${
           scrolled
             ? "bg-[#090909]/95 backdrop-blur-md border-[#2a2a2a]"
             : "bg-[#090909]/80 backdrop-blur-md border-[#1f1f1f]"
