@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -61,105 +61,231 @@ function toFlowEdges(edges: CanvasEdge[]): Edge[] {
   }));
 }
 
+type GraphSnapshot = { nodes: Node[]; edges: Edge[] };
+
+type GraphState = {
+  nodes: Node[];
+  edges: Edge[];
+  undoStack: GraphSnapshot[];
+  redoStack: GraphSnapshot[];
+  isDirty: boolean;
+};
+
+type GraphAction =
+  | { type: "UNDO" }
+  | { type: "REDO" }
+  | { type: "PUSH_HISTORY" }
+  | { type: "APPLY_NODE_CHANGES"; changes: NodeChange[]; recordHistory: boolean }
+  | { type: "APPLY_EDGE_CHANGES"; changes: EdgeChange[]; recordHistory: boolean }
+  | { type: "CONNECT"; connection: Connection }
+  | { type: "ADD_NODE"; node: Node }
+  | { type: "UPDATE_NODE"; id: string; data: Partial<CanvasNode["data"]>; recordHistory: boolean }
+  | { type: "DELETE_NODE"; id: string };
+
+function graphReducer(state: GraphState, action: GraphAction): GraphState {
+  switch (action.type) {
+    case "UNDO": {
+      if (state.undoStack.length === 0) return state;
+      const previous = state.undoStack[state.undoStack.length - 1];
+      return {
+        nodes: previous.nodes,
+        edges: previous.edges,
+        undoStack: state.undoStack.slice(0, -1),
+        redoStack: [...state.redoStack, { nodes: state.nodes, edges: state.edges }],
+        isDirty: true,
+      };
+    }
+    case "REDO": {
+      if (state.redoStack.length === 0) return state;
+      const next = state.redoStack[state.redoStack.length - 1];
+      return {
+        nodes: next.nodes,
+        edges: next.edges,
+        undoStack: [...state.undoStack, { nodes: state.nodes, edges: state.edges }],
+        redoStack: state.redoStack.slice(0, -1),
+        isDirty: true,
+      };
+    }
+    case "PUSH_HISTORY":
+      return {
+        ...state,
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+      };
+    case "APPLY_NODE_CHANGES": {
+      const nextNodes = applyNodeChanges(action.changes, state.nodes);
+      if (!action.recordHistory) {
+        return { ...state, nodes: nextNodes };
+      }
+      return {
+        nodes: nextNodes,
+        edges: state.edges,
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+    }
+    case "APPLY_EDGE_CHANGES": {
+      const nextEdges = applyEdgeChanges(action.changes, state.edges);
+      if (!action.recordHistory) {
+        return { ...state, edges: nextEdges };
+      }
+      return {
+        nodes: state.nodes,
+        edges: nextEdges,
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+    }
+    case "CONNECT":
+      return {
+        nodes: state.nodes,
+        edges: addEdge(
+          { ...action.connection, style: { stroke: "#262626", strokeWidth: 1.5 } },
+          state.edges
+        ),
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+    case "ADD_NODE":
+      return {
+        nodes: [...state.nodes, action.node],
+        edges: state.edges,
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+    case "UPDATE_NODE": {
+      const nextNodes = state.nodes.map((n) =>
+        n.id === action.id ? { ...n, data: { ...n.data, ...action.data } } : n
+      );
+      if (!action.recordHistory) {
+        return { ...state, nodes: nextNodes, isDirty: true };
+      }
+      return {
+        nodes: nextNodes,
+        edges: state.edges,
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+    }
+    case "DELETE_NODE":
+      return {
+        nodes: state.nodes.filter((n) => n.id !== action.id),
+        edges: state.edges.filter((e) => e.source !== action.id && e.target !== action.id),
+        undoStack: [...state.undoStack.slice(-19), { nodes: state.nodes, edges: state.edges }],
+        redoStack: [],
+        isDirty: true,
+      };
+  }
+}
+
 function SharedEditorContent({ project }: { project: Project }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
-  const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(project.nodes));
-  const [edges, setEdges] = useState<Edge[]>(() => toFlowEdges(project.edges));
+  const [state, dispatch] = useReducer(graphReducer, project, (p) => ({
+    nodes: toFlowNodes(p.nodes),
+    edges: toFlowEdges(p.edges),
+    undoStack: [],
+    redoStack: [],
+    isDirty: false,
+  }));
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [undoStack, setUndoStack] = useState<{ nodes: Node[]; edges: Edge[] }[]>([]);
-  const [redoStack, setRedoStack] = useState<{ nodes: Node[]; edges: Edge[] }[]>([]);
+  const updateHistoryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const pushHistory = useCallback(() => {
-    setUndoStack((prev) => [...prev.slice(-19), { nodes, edges }]);
-    setRedoStack([]);
-  }, [nodes, edges]);
+  const handleUndo = useCallback(() => dispatch({ type: "UNDO" }), []);
+  const handleRedo = useCallback(() => dispatch({ type: "REDO" }), []);
 
-  const handleUndo = useCallback(() => {
-    setUndoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1];
-      setRedoStack((r) => [...r, { nodes, edges }]);
-      setNodes(last.nodes);
-      setEdges(last.edges);
-      return prev.slice(0, -1);
-    });
-  }, [nodes, edges]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
 
-  const handleRedo = useCallback(() => {
-    setRedoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const next = prev[prev.length - 1];
-      setUndoStack((u) => [...u, { nodes, edges }]);
-      setNodes(next.nodes);
-      setEdges(next.edges);
-      return prev.slice(0, -1);
-    });
-  }, [nodes, edges]);
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+
+      if (event.key.toLowerCase() === "z" && !event.shiftKey) {
+        event.preventDefault();
+        handleUndo();
+      } else if (
+        event.key.toLowerCase() === "y" ||
+        (event.key.toLowerCase() === "z" && event.shiftKey)
+      ) {
+        event.preventDefault();
+        handleRedo();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleUndo, handleRedo]);
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
-    setNodes((nds) => applyNodeChanges(changes, nds));
+    const hasRemove = changes.some((c) => c.type === "remove");
+    dispatch({ type: "APPLY_NODE_CHANGES", changes, recordHistory: hasRemove });
   }, []);
 
   const onEdgesChange = useCallback((changes: EdgeChange[]) => {
-    setEdges((eds) => applyEdgeChanges(changes, eds));
+    const hasRemove = changes.some((c) => c.type === "remove");
+    dispatch({ type: "APPLY_EDGE_CHANGES", changes, recordHistory: hasRemove });
   }, []);
 
-  const onConnect = useCallback(
-    (connection: Connection) => {
-      pushHistory();
-      setEdges((eds) =>
-        addEdge(
-          { ...connection, style: { stroke: "#262626", strokeWidth: 1.5 } },
-          eds
-        )
-      );
-    },
-    [pushHistory]
-  );
+  const onNodeDragStart = useCallback(() => {
+    dispatch({ type: "PUSH_HISTORY" });
+  }, []);
 
-  const handleAddNode = useCallback(
-    (type: NodeType, label: string, desc: string) => {
-      pushHistory();
-      const id = generateId();
-      const newNode: Node = {
-        id,
-        type,
-        position: { x: 250 + Math.random() * 120, y: 180 + Math.random() * 120 },
-        data: {
-          title: label,
-          description: desc,
-          status: "draft",
-        },
-      };
-      setNodes((nds) => [...nds, newNode]);
-      setSelectedNodeId(id);
-    },
-    [pushHistory]
-  );
+  const onConnect = useCallback((connection: Connection) => {
+    dispatch({ type: "CONNECT", connection });
+  }, []);
+
+  const handleAddNode = useCallback((type: NodeType, label: string, desc: string) => {
+    const id = generateId();
+    const newNode: Node = {
+      id,
+      type,
+      position: { x: 250 + Math.random() * 120, y: 180 + Math.random() * 120 },
+      data: {
+        label,
+        description: desc,
+        status: "draft",
+      },
+    };
+    dispatch({ type: "ADD_NODE", node: newNode });
+    setSelectedNodeId(id);
+  }, []);
 
   const handleUpdateNode = useCallback(
     (id: string, data: Partial<CanvasNode["data"]>) => {
-      pushHistory();
-      setNodes((nds) =>
-        nds.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n))
-      );
+      const shouldRecordNow = updateHistoryTimerRef.current === null;
+      if (updateHistoryTimerRef.current) {
+        clearTimeout(updateHistoryTimerRef.current);
+      }
+      updateHistoryTimerRef.current = setTimeout(() => {
+        updateHistoryTimerRef.current = null;
+      }, 400);
+
+      dispatch({ type: "UPDATE_NODE", id, data, recordHistory: shouldRecordNow });
     },
-    [pushHistory]
+    []
   );
 
-  const handleDeleteNode = useCallback(
-    (id: string) => {
-      pushHistory();
-      setNodes((nds) => nds.filter((n) => n.id !== id));
-      setEdges((eds) => eds.filter((e) => e.source !== id && e.target !== id));
-      setSelectedNodeId((curr) => (curr === id ? null : curr));
-    },
-    [pushHistory]
-  );
+  const handleDeleteNode = useCallback((id: string) => {
+    dispatch({ type: "DELETE_NODE", id });
+    setSelectedNodeId((curr) => (curr === id ? null : curr));
+  }, []);
 
   const selectedCanvasNode: CanvasNode | null = useMemo(() => {
     if (!selectedNodeId) return null;
-    const found = nodes.find((n) => n.id === selectedNodeId);
+    const found = state.nodes.find((n) => n.id === selectedNodeId);
     if (!found) return null;
     return {
       id: found.id,
@@ -167,12 +293,18 @@ function SharedEditorContent({ project }: { project: Project }) {
       position: found.position,
       data: found.data as CanvasNode["data"],
     };
-  }, [nodes, selectedNodeId]);
+  }, [state.nodes, selectedNodeId]);
 
-  const handleShare = useCallback(() => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard?.writeText(window.location.href);
+  const handleShare = useCallback(async () => {
+    if (typeof window === "undefined" || !navigator.clipboard?.writeText) {
+      toast.error("Clipboard is unavailable. Copy the URL from your address bar.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
       toast.success("Demo link copied to clipboard");
+    } catch {
+      toast.error("Failed to copy link. Please copy it from your address bar.");
     }
   }, []);
 
@@ -181,9 +313,9 @@ function SharedEditorContent({ project }: { project: Project }) {
       <EditorToolbar
         projectId={project.id}
         projectName={project.name}
-        saveStatus="saved"
-        canUndo={undoStack.length > 0}
-        canRedo={redoStack.length > 0}
+        saveStatus={state.isDirty ? "unsaved" : "saved"}
+        canUndo={state.undoStack.length > 0}
+        canRedo={state.redoStack.length > 0}
         onUndo={handleUndo}
         onRedo={handleRedo}
         onZoomIn={() => zoomIn()}
@@ -196,15 +328,18 @@ function SharedEditorContent({ project }: { project: Project }) {
       />
 
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        <LeftPanel onAddNode={handleAddNode} />
+        <div className="hidden lg:flex">
+          <LeftPanel onAddNode={handleAddNode} />
+        </div>
 
-        <div className="flex-1 relative">
+        <div className="flex-1 min-w-0 relative">
           <ReactFlow
-            nodes={nodes}
-            edges={edges}
+            nodes={state.nodes}
+            edges={state.edges}
             nodeTypes={NODE_TYPES}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            onNodeDragStart={onNodeDragStart}
             onConnect={onConnect}
             onNodeClick={(_, node) => setSelectedNodeId(node.id)}
             onPaneClick={() => setSelectedNodeId(null)}
@@ -215,23 +350,25 @@ function SharedEditorContent({ project }: { project: Project }) {
               variant={BackgroundVariant.Dots}
               gap={20}
               size={1}
-              color="#262626"
+              color="#1a1a1a"
             />
             <Controls />
             <MiniMap
               nodeColor={(n) => NODE_MINIMAP_COLORS[n.type ?? ""] ?? "#1c1c1c"}
               maskColor="rgba(9, 9, 9, 0.7)"
-              className="!bg-surface-1 !border-hairline"
+              className="hidden sm:block"
             />
           </ReactFlow>
         </div>
 
-        <RightPanel
-          node={selectedCanvasNode}
-          onUpdate={handleUpdateNode}
-          onDelete={handleDeleteNode}
-          onClose={() => setSelectedNodeId(null)}
-        />
+        <div className="hidden lg:flex">
+          <RightPanel
+            node={selectedCanvasNode}
+            onUpdate={handleUpdateNode}
+            onDelete={handleDeleteNode}
+            onClose={() => setSelectedNodeId(null)}
+          />
+        </div>
       </div>
     </div>
   );
@@ -241,14 +378,17 @@ export default function SharePage() {
   const params = useParams();
   const shareId = params.shareId as string;
   const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const project = isClient
-    ? getProjectByShareId(shareId) ?? null
-    : SAMPLE_PROJECTS.find((p) => p.shareId === shareId) ?? null;
+
+  if (!isClient) {
+    return <div className="min-h-screen bg-canvas" aria-busy="true" />;
+  }
+
+  const project =
+    getProjectByShareId(shareId) ??
+    SAMPLE_PROJECTS.find((p) => p.shareId === shareId) ??
+    null;
 
   if (!project) {
-    if (!isClient) {
-      return <div className="min-h-screen bg-canvas" aria-busy="true" />;
-    }
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
         <div className="text-center">
