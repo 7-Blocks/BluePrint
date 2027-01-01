@@ -1,24 +1,241 @@
 "use client";
-  import { useState, useSyncExternalStore } from "react";
+
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle, FileText, Zap, Users, GitBranch } from "lucide-react";
+import {
+  ReactFlow,
+  Background,
+  MiniMap,
+  Controls,
+  BackgroundVariant,
+  addEdge,
+  applyNodeChanges,
+  applyEdgeChanges,
+  type Node,
+  type Edge,
+  type Connection,
+  type NodeChange,
+  type EdgeChange,
+  useReactFlow,
+  ReactFlowProvider,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { getProjectByShareId } from "@/lib/storage";
 import { SAMPLE_PROJECTS } from "@/lib/mock-data/projects";
-import { StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import type { CanvasNode, NodeType } from "@/types";
-
-const TYPE_CONFIG: Record<NodeType, { color: string; label: string; icon: React.ElementType }> = {
-  page: { color: "#a78bfa", label: "Page", icon: FileText },
-  feature: { color: "#60a5fa", label: "Feature", icon: Zap },
-  "user-role": { color: "#4ade80", label: "User Role", icon: Users },
-  integration: { color: "#fb923c", label: "Integration", icon: Zap },
-  workflow: { color: "#e879f9", label: "Workflow", icon: GitBranch },
-};
+import { NODE_TYPES } from "@/components/editor/nodes/canvas-nodes";
+import { LeftPanel } from "@/components/editor/panels/left-panel";
+import { RightPanel } from "@/components/editor/panels/right-panel";
+import { EditorToolbar } from "@/components/editor/toolbar/editor-toolbar";
+import { generateId } from "@/lib/utils";
+import type { CanvasNode, CanvasEdge, NodeType, Project } from "@/types";
 
 const emptySubscribe = () => () => {};
+
+const NODE_MINIMAP_COLORS: Record<string, string> = {
+  "user-role": "#4ade80",
+  page: "#a78bfa",
+  feature: "#60a5fa",
+  workflow: "#e879f9",
+  integration: "#fb923c",
+};
+
+function toFlowNodes(nodes: CanvasNode[]): Node[] {
+  return nodes.map((n) => ({
+    id: n.id,
+    type: n.type,
+    position: n.position,
+    data: n.data as Record<string, unknown>,
+  }));
+}
+
+function toFlowEdges(edges: CanvasEdge[]): Edge[] {
+  return edges.map((e) => ({
+    id: e.id,
+    source: e.source,
+    target: e.target,
+    label: e.label,
+    style: { stroke: "#262626", strokeWidth: 1.5 },
+  }));
+}
+
+function SharedEditorContent({ project }: { project: Project }) {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const [nodes, setNodes] = useState<Node[]>(() => toFlowNodes(project.nodes));
+  const [edges, setEdges] = useState<Edge[]>(() => toFlowEdges(project.edges));
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [undoStack, setUndoStack] = useState<{ nodes: Node[]; edges: Edge[] }[]>([]);
+  const [redoStack, setRedoStack] = useState<{ nodes: Node[]; edges: Edge[] }[]>([]);
+
+  const pushHistory = useCallback(() => {
+    setUndoStack((prev) => [...prev.slice(-19), { nodes, edges }]);
+    setRedoStack([]);
+  }, [nodes, edges]);
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      setRedoStack((r) => [...r, { nodes, edges }]);
+      setNodes(last.nodes);
+      setEdges(last.edges);
+      return prev.slice(0, -1);
+    });
+  }, [nodes, edges]);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev[prev.length - 1];
+      setUndoStack((u) => [...u, { nodes, edges }]);
+      setNodes(next.nodes);
+      setEdges(next.edges);
+      return prev.slice(0, -1);
+    });
+  }, [nodes, edges]);
+
+  const onNodesChange = useCallback((changes: NodeChange[]) => {
+    setNodes((nds) => applyNodeChanges(changes, nds));
+  }, []);
+
+  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+    setEdges((eds) => applyEdgeChanges(changes, eds));
+  }, []);
+
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      pushHistory();
+      setEdges((eds) =>
+        addEdge(
+          { ...connection, style: { stroke: "#262626", strokeWidth: 1.5 } },
+          eds
+        )
+      );
+    },
+    [pushHistory]
+  );
+
+  const handleAddNode = useCallback(
+    (type: NodeType, label: string, desc: string) => {
+      pushHistory();
+      const id = generateId();
+      const newNode: Node = {
+        id,
+        type,
+        position: { x: 250 + Math.random() * 120, y: 180 + Math.random() * 120 },
+        data: {
+          title: label,
+          description: desc,
+          status: "draft",
+        },
+      };
+      setNodes((nds) => [...nds, newNode]);
+      setSelectedNodeId(id);
+    },
+    [pushHistory]
+  );
+
+  const handleUpdateNode = useCallback(
+    (id: string, data: Partial<CanvasNode["data"]>) => {
+      pushHistory();
+      setNodes((nds) =>
+        nds.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...data } } : n))
+      );
+    },
+    [pushHistory]
+  );
+
+  const handleDeleteNode = useCallback(
+    (id: string) => {
+      pushHistory();
+      setNodes((nds) => nds.filter((n) => n.id !== id));
+      setEdges((eds) => eds.filter((e) => e.source !== id && e.target !== id));
+      setSelectedNodeId((curr) => (curr === id ? null : curr));
+    },
+    [pushHistory]
+  );
+
+  const selectedCanvasNode: CanvasNode | null = useMemo(() => {
+    if (!selectedNodeId) return null;
+    const found = nodes.find((n) => n.id === selectedNodeId);
+    if (!found) return null;
+    return {
+      id: found.id,
+      type: (found.type as NodeType) ?? "page",
+      position: found.position,
+      data: found.data as CanvasNode["data"],
+    };
+  }, [nodes, selectedNodeId]);
+
+  const handleShare = useCallback(() => {
+    if (typeof window !== "undefined") {
+      navigator.clipboard?.writeText(window.location.href);
+      toast.success("Demo link copied to clipboard");
+    }
+  }, []);
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-canvas text-ink">
+      <EditorToolbar
+        projectId={project.id}
+        projectName={project.name}
+        saveStatus="saved"
+        canUndo={undoStack.length > 0}
+        canRedo={redoStack.length > 0}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onZoomIn={() => zoomIn()}
+        onZoomOut={() => zoomOut()}
+        onFitView={() => fitView({ padding: 0.2 })}
+        onShare={handleShare}
+        participants={[]}
+        connected={true}
+        showConnectionStatus={false}
+      />
+
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        <LeftPanel onAddNode={handleAddNode} />
+
+        <div className="flex-1 relative">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={NODE_TYPES}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onNodeClick={(_, node) => setSelectedNodeId(node.id)}
+            onPaneClick={() => setSelectedNodeId(null)}
+            fitView
+            className="bg-canvas"
+          >
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={20}
+              size={1}
+              color="#262626"
+            />
+            <Controls />
+            <MiniMap
+              nodeColor={(n) => NODE_MINIMAP_COLORS[n.type ?? ""] ?? "#1c1c1c"}
+              maskColor="rgba(9, 9, 9, 0.7)"
+              className="!bg-surface-1 !border-hairline"
+            />
+          </ReactFlow>
+        </div>
+
+        <RightPanel
+          node={selectedCanvasNode}
+          onUpdate={handleUpdateNode}
+          onDelete={handleDeleteNode}
+          onClose={() => setSelectedNodeId(null)}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function SharePage() {
   const params = useParams();
@@ -27,20 +244,21 @@ export default function SharePage() {
   const project = isClient
     ? getProjectByShareId(shareId) ?? null
     : SAMPLE_PROJECTS.find((p) => p.shareId === shareId) ?? null;
-  const [selected, setSelected] = useState<CanvasNode | null>(null);
 
   if (!project) {
     if (!isClient) {
-      return <div className="min-h-screen bg-[#090909]" aria-busy="true" />;
+      return <div className="min-h-screen bg-canvas" aria-busy="true" />;
     }
     return (
-      <div className="min-h-screen bg-[#090909] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-canvas flex items-center justify-center px-6">
         <div className="text-center">
-          <p className="text-[16px] font-medium text-white mb-2">Project not found</p>
-          <p className="text-[14px] text-ink-muted mb-6">This link may have expired or been removed.</p>
+          <p className="text-[16px] font-medium text-ink mb-2">Project not found</p>
+          <p className="text-[14px] text-ink-muted mb-6">
+            This link may have expired or been removed.
+          </p>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-1.5 font-medium transition-all duration-150 select-none rounded-full bg-[#141414] text-white hover:bg-[#1c1c1c] border border-[#262626] active:scale-[0.98] text-[13px] px-3 py-1.5 h-8"
+            className="inline-flex items-center justify-center gap-1.5 font-medium transition-all duration-150 select-none rounded-full bg-surface-1 text-ink hover:bg-surface-2 border border-hairline active:scale-[0.98] text-[13px] px-3 py-1.5 h-8"
           >
             <ArrowLeft size={14} /> Back to home
           </Link>
@@ -49,147 +267,9 @@ export default function SharePage() {
     );
   }
 
-  const pages = project.nodes.filter((n) => n.type === "page");
-  const features = project.nodes.filter((n) => n.type === "feature");
-  const roles = project.nodes.filter((n) => n.type === "user-role");
-  const workflows = project.nodes.filter((n) => n.type === "workflow");
-
   return (
-    <div className="min-h-screen bg-[#090909]">
-      <div className="sticky top-0 z-40 border-b border-[#1a1a1a] bg-[#090909]/95 backdrop-blur-md">
-        <div className="max-w-[1000px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link href="/" className="inline-flex items-center shrink-0" aria-label="Blueprint home">
-              <BrandLogo size="sm" eager />
-            </Link>
-            <span className="hidden sm:block h-4 w-px bg-[#1a1a1a]" aria-hidden="true" />
-            <Link
-              href="/"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[#999] hover:text-white transition-colors whitespace-nowrap"
-            >
-              <ArrowLeft size={14} />
-              Back to home
-            </Link>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span className="hidden sm:inline-flex">
-              <StatusBadge status={project.status} />
-            </span>
-            <Link href="/signup">
-              <Button variant="primary" size="sm">Create your own</Button>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <Link
-          href="/"
-          className="sm:hidden inline-flex items-center gap-1.5 text-[13px] text-[#999] hover:text-white transition-colors mb-6"
-        >
-          <ArrowLeft size={14} />
-          Back to home
-        </Link>
-        <div className="mb-10">
-          <h1 className="text-[36px] font-semibold text-white tracking-tight mb-2">{project.name}</h1>
-          <p className="text-[16px] text-[#999] leading-relaxed max-w-[600px]">{project.description}</p>
-          {project.status === "approved" && (
-            <div className="inline-flex items-center gap-2 mt-4 px-4 py-2.5 bg-[#22c55e]/10 border border-[#22c55e]/20 rounded-full">
-              <CheckCircle size={14} className="text-[#22c55e]" />
-              <span className="text-[13px] font-medium text-[#22c55e]">Scope approved by client</span>
-            </div>
-          )}
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            {[
-              { title: "Who will use this?", nodes: roles },
-              { title: "Pages & Screens", nodes: pages },
-              { title: "Features", nodes: features },
-              { title: "How things work", nodes: workflows },
-            ].map(({ title, nodes: sectionNodes }) => (
-              <div key={title}>
-                <h2 className="text-[16px] font-semibold text-white mb-3">{title}</h2>
-                {sectionNodes.length === 0 ? (
-                  <p className="text-[13px] text-[#333] italic">Not defined</p>
-                ) : (
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    {sectionNodes.map((node) => {
-                      const config = TYPE_CONFIG[node.type];
-                      const Icon = config.icon;
-                      const isSelected = selected?.id === node.id;
-                      return (
-                        <button
-                          key={node.id}
-                          onClick={() => setSelected(isSelected ? null : node)}
-                          className={`text-left p-4 rounded-[15px] border transition-all ${isSelected ? "bg-[#1c1c1c] border-[#0099ff]/40" : "bg-[#141414] border-[#262626] hover:border-[#333]"}`}
-                        >
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <div className="w-6 h-6 rounded-[6px] flex items-center justify-center" style={{ background: `${config.color}15` }}>
-                              <Icon size={12} style={{ color: config.color }} />
-                            </div>
-                            <span className="text-[13px] font-medium text-white">{node.data.label}</span>
-                          </div>
-                          {node.data.description && <p className="text-[12px] text-[#555] leading-relaxed">{node.data.description as string}</p>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-4">
-            {selected && (
-              <div className="bg-[#141414] border border-[#262626] rounded-[20px] p-5 animate-fade-in">
-                <p className="text-[11px] font-medium text-[#555] uppercase tracking-wider mb-2">
-                  {TYPE_CONFIG[selected.type].label}
-                </p>
-                <h3 className="text-[16px] font-semibold text-white mb-2">{selected.data.label}</h3>
-                {selected.data.description && <p className="text-[13px] text-[#999] leading-relaxed">{selected.data.description as string}</p>}
-                {selected.type === "workflow" && selected.data.steps && (
-                  <div className="mt-3 space-y-1.5">
-                    <p className="text-[11px] font-medium text-[#555] uppercase tracking-wider">Steps</p>
-                    {(selected.data.steps as string[]).map((step, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-[11px] text-[#555] w-4 flex-shrink-0">{i + 1}.</span>
-                        <span className="text-[12px] text-[#999]">{step}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="bg-[#141414] border border-[#262626] rounded-[20px] p-5">
-              <h3 className="text-[14px] font-semibold text-white mb-1">Project summary</h3>
-              <div className="space-y-2 mt-3">
-                {[
-                  { label: "Pages", count: pages.length },
-                  { label: "Features", count: features.length },
-                  { label: "User roles", count: roles.length },
-                  { label: "Workflows", count: workflows.length },
-                ].map(({ label, count }) => (
-                  <div key={label} className="flex items-center justify-between">
-                    <span className="text-[13px] text-[#555]">{label}</span>
-                    <span className="text-[13px] font-medium text-white">{count}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-[#6a4cf5]/10 border border-[#6a4cf5]/20 rounded-[20px] p-5">
-              <h3 className="text-[14px] font-semibold text-white mb-1">Build your own</h3>
-              <p className="text-[12px] text-[#999] mb-4">Create visual project plans like this one with Blueprint.</p>
-              <Link href="/signup">
-                <Button variant="primary" size="sm" className="w-full">Get started free</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ReactFlowProvider>
+      <SharedEditorContent project={project} />
+    </ReactFlowProvider>
   );
 }

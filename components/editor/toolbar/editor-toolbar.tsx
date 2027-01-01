@@ -22,6 +22,7 @@ interface ToolbarProps {
   participants: CollabUser[];
   currentUserId?: string;
   connected: boolean;
+  showConnectionStatus?: boolean;
 }
 
 const SAVE_ICONS = {
@@ -54,7 +55,7 @@ const SAVE_STATUS = {
 export function EditorToolbar({
   projectId, projectName, saveStatus, canUndo, canRedo,
   onUndo, onRedo, onZoomIn, onZoomOut, onFitView, onShare,
-  participants, currentUserId, connected,
+  participants, currentUserId, connected, showConnectionStatus = true,
 }: ToolbarProps) {
   return (
     <div className="h-12 bg-[#0f0f0f] border-b border-[#1a1a1a] flex items-center px-4 gap-3 flex-shrink-0">
@@ -115,8 +116,12 @@ export function EditorToolbar({
 
       <div className="flex-1" />
 
-      <PresenceAvatars users={participants} currentUserId={currentUserId} connected={connected} />
-      <div className="w-px h-5 bg-[#1a1a1a] mx-1" />
+      {showConnectionStatus && (
+        <>
+          <PresenceAvatars users={participants} currentUserId={currentUserId} connected={connected} />
+          <div className="w-px h-5 bg-[#1a1a1a] mx-1" />
+        </>
+      )}
 
       {/* Save status */}
       <div className="flex items-center gap-1.5">
