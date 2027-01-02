@@ -33,7 +33,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
         external: true,
       },
       { label: "Templates", comingSoon: true },
-      { label: "Blog", comingSoon: true },
+      { label: "Blog", href: "/blog" },
       { label: "Support", href: "/contact" },
     ],
   },
