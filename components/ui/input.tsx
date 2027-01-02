@@ -14,7 +14,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-[13px] font-medium text-[#999]">
+          <label htmlFor={inputId} className="text-[13px] font-medium text-ink-muted">
             {label}
           </label>
         )}
@@ -22,7 +22,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full bg-[#141414] text-white text-[15px] rounded-[10px] px-3.5 py-2.5 border border-[#262626] placeholder:text-[#555] transition-all duration-150",
+            "w-full bg-surface-1 text-ink text-[15px] rounded-[10px] px-3.5 py-2.5 border border-hairline placeholder:text-ink-subtle transition-all duration-150",
             "focus:outline-none focus:border-[#0099ff] focus:ring-1 focus:ring-[#0099ff]/20",
             error && "border-red-500/50 focus:border-red-500",
             className
@@ -30,7 +30,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {error && <p className="text-[12px] text-red-400">{error}</p>}
-        {hint && !error && <p className="text-[12px] text-[#555]">{hint}</p>}
+        {hint && !error && <p className="text-[12px] text-ink-subtle">{hint}</p>}
       </div>
     );
   }
@@ -49,7 +49,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-[13px] font-medium text-[#999]">
+          <label htmlFor={inputId} className="text-[13px] font-medium text-ink-muted">
             {label}
           </label>
         )}
@@ -57,7 +57,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full bg-[#141414] text-white text-[15px] rounded-[10px] px-3.5 py-2.5 border border-[#262626] placeholder:text-[#555] transition-all duration-150 resize-none",
+            "w-full bg-surface-1 text-ink text-[15px] rounded-[10px] px-3.5 py-2.5 border border-hairline placeholder:text-ink-subtle transition-all duration-150 resize-none",
             "focus:outline-none focus:border-[#0099ff] focus:ring-1 focus:ring-[#0099ff]/20",
             error && "border-red-500/50",
             className
@@ -65,7 +65,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && <p className="text-[12px] text-red-400">{error}</p>}
-        {hint && !error && <p className="text-[12px] text-[#555]">{hint}</p>}
+        {hint && !error && <p className="text-[12px] text-ink-subtle">{hint}</p>}
       </div>
     );
   }

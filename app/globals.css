@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode is Blueprint's default theme. */
 :root {
+  color-scheme: dark;
   --canvas: #090909;
   --surface-1: #141414;
   --surface-2: #1c1c1c;
@@ -8,12 +10,30 @@
   --hairline-soft: #1a1a1a;
   --ink: #ffffff;
   --ink-muted: #999999;
+  --ink-subtle: #555555;
+  --overlay: rgba(0, 0, 0, 0.7);
   --accent-blue: #0099ff;
   --gradient-magenta: #d44df0;
   --gradient-violet: #6a4cf5;
   --gradient-orange: #ff7a3d;
   --gradient-coral: #ff5577;
   --semantic-success: #22c55e;
+}
+
+/* Light mode is opt-in and is applied through <html data-theme="light">. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f6f7;
+  --surface-1: #ffffff;
+  --surface-2: #eeeef1;
+  --hairline: #e2e2e7;
+  --hairline-soft: #ececf0;
+  --ink: #0b0b0d;
+  --ink-muted: #5b5b66;
+  --ink-subtle: #8a8a94;
+  --overlay: rgba(15, 15, 20, 0.45);
+  --accent-blue: #0099ff;
+  --semantic-success: #16a34a;
 }
 
 @theme inline {
@@ -24,6 +44,8 @@
   --color-hairline-soft: var(--hairline-soft);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-overlay: var(--overlay);
   --color-accent: var(--accent-blue);
   --color-success: var(--semantic-success);
   --color-gradient-magenta: var(--gradient-magenta);
@@ -84,7 +106,7 @@ body {
 /* React Flow overrides */
 .react-flow__background { background: var(--canvas) !important; }
 .react-flow__minimap { background: var(--surface-1) !important; border: 1px solid var(--hairline) !important; border-radius: 10px !important; }
-.react-flow__minimap-mask { fill: rgba(9,9,9,0.6) !important; }
+.react-flow__minimap-mask { fill: var(--overlay) !important; }
 .react-flow__controls { background: var(--surface-1) !important; border: 1px solid var(--hairline) !important; border-radius: 10px !important; overflow: hidden; }
 .react-flow__controls-button { background: var(--surface-1) !important; border-bottom: 1px solid var(--hairline) !important; color: var(--ink) !important; fill: var(--ink) !important; }
 .react-flow__controls-button:hover { background: var(--surface-2) !important; }
@@ -108,6 +130,226 @@ body {
   75% { opacity: 1; }
   100% { transform: translateY(18px); opacity: 0; }
 }
+/* Theme switching: short, paint-friendly transition, skipped for reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  html[data-theme-transition] *,
+  html[data-theme-transition] *::before,
+  html[data-theme-transition] *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 200ms !important;
+    transition-timing-function: ease !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-transition] *,
+  html[data-theme-transition] *::before,
+  html[data-theme-transition] *::after {
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Light-theme compatibility layer
+   Older surfaces in the app still carry literal dark-palette values.
+   In light mode those literals are remapped onto the shared theme
+   tokens so every route, dialog and control follows the active theme.
+------------------------------------------------------------------ */
+
+/* Pages and full-bleed backgrounds */
+html[data-theme="light"] .bg-\[\#090909\],
+html[data-theme="light"] .bg-\[\#0a0a0c\],
+html[data-theme="light"] .bg-\[\#0b0b0b\],
+html[data-theme="light"] .bg-\[\#0e0e0e\],
+html[data-theme="light"] .bg-\[\#0f0f0f\],
+html[data-theme="light"] .bg-\[\#090909\]\/60,
+html[data-theme="light"] .bg-\[\#090909\]\/80,
+html[data-theme="light"] .bg-\[\#090909\]\/95 {
+  background-color: var(--canvas);
+}
+
+/* Elevated surfaces: cards, inputs, menus */
+html[data-theme="light"] .bg-\[\#111\],
+html[data-theme="light"] .bg-\[\#121212\],
+html[data-theme="light"] .bg-\[\#141414\],
+html[data-theme="light"] .bg-\[\#202020\],
+html[data-theme="light"] .hover\:bg-\[\#141414\]:hover,
+html[data-theme="light"] .disabled\:hover\:bg-\[\#141414\]:hover {
+  background-color: var(--surface-1);
+}
+
+/* Nested surfaces, tinted panels and hover fills */
+html[data-theme="light"] .bg-\[\#1a1a1a\],
+html[data-theme="light"] .bg-\[\#1c1c1c\],
+html[data-theme="light"] .bg-\[\#262626\],
+html[data-theme="light"] .bg-\[\#0d0a1a\],
+html[data-theme="light"] .bg-\[\#131120\],
+html[data-theme="light"] .bg-\[\#161326\]\/90,
+html[data-theme="light"] .bg-\[\#191431\],
+html[data-theme="light"] .bg-\[\#1a1533\],
+html[data-theme="light"] .bg-\[\#171429\],
+html[data-theme="light"] .bg-\[\#1e183b\],
+html[data-theme="light"] .bg-\[\#171313\],
+html[data-theme="light"] .bg-\[\#1a1111\],
+html[data-theme="light"] .bg-\[\#2a2444\],
+html[data-theme="light"] .hover\:bg-\[\#1c1c1c\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#171313\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#171429\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#1e183b\]:hover,
+html[data-theme="light"] .group:hover .group-hover\:bg-\[\#1b1730\] {
+  background-color: var(--surface-2);
+}
+
+/* Primary (inverted) surfaces stay inverted so labels remain legible */
+html[data-theme="light"] .bg-white,
+html[data-theme="light"] .disabled\:hover\:bg-white:hover {
+  background-color: var(--ink);
+}
+
+html[data-theme="light"] .hover\:bg-white\/90:hover {
+  background-color: color-mix(in srgb, var(--ink) 90%, transparent);
+}
+
+html[data-theme="light"] .bg-white\/20,
+html[data-theme="light"] .bg-white\/30,
+html[data-theme="light"] .hover\:bg-white\/30:hover {
+  background-color: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+html[data-theme="light"] .text-black,
+html[data-theme="light"] .hover\:text-black:hover {
+  color: var(--canvas);
+}
+
+/* Text */
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .hover\:text-white:hover,
+html[data-theme="light"] .disabled\:hover\:text-\[\#999\]:hover {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-white {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .text-white\/80 {
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+html[data-theme="light"] .text-white\/90 {
+  color: color-mix(in srgb, var(--ink) 90%, transparent);
+}
+
+html[data-theme="light"] .text-\[\#999\],
+html[data-theme="light"] .text-\[\#aaa\],
+html[data-theme="light"] .text-\[\#a3a3a3\],
+html[data-theme="light"] .text-\[\#b3b3b3\],
+html[data-theme="light"] .text-\[\#b5b5b5\],
+html[data-theme="light"] .text-\[\#bbb\] {
+  color: var(--ink-muted);
+}
+
+html[data-theme="light"] .text-\[\#555\],
+html[data-theme="light"] .text-\[\#666\],
+html[data-theme="light"] .text-\[\#777\],
+html[data-theme="light"] .text-\[\#888\],
+html[data-theme="light"] .text-\[\#8a8a8a\],
+html[data-theme="light"] .text-\[\#8f8f8f\],
+html[data-theme="light"] .text-\[\#4d4d4d\],
+html[data-theme="light"] .text-\[\#525252\],
+html[data-theme="light"] .text-\[\#404040\],
+html[data-theme="light"] .text-\[\#333\] {
+  color: var(--ink-subtle);
+}
+
+html[data-theme="light"] .text-\[\#1c1c1c\],
+html[data-theme="light"] .text-\[\#262626\],
+html[data-theme="light"] .group:hover .group-hover\:text-\[\#555\] {
+  color: var(--hairline);
+}
+
+/* Light surfaces need darker accent text to stay readable */
+html[data-theme="light"] .text-\[\#d4d4d4\],
+html[data-theme="light"] .text-\[\#e5e5e5\] {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .text-\[\#0099ff\],
+html[data-theme="light"] .hover\:text-\[\#0099ff\]:hover {
+  color: #0a7fd4;
+}
+
+html[data-theme="light"] .text-\[\#a78bfa\],
+html[data-theme="light"] .text-\[\#c4b5fd\],
+html[data-theme="light"] .text-\[\#ddd6fe\],
+html[data-theme="light"] .text-\[\#9a86ff\],
+html[data-theme="light"] .text-\[\#6a4cf5\] {
+  color: #5b3fd6;
+}
+
+html[data-theme="light"] .text-\[\#60a5fa\] {
+  color: #1f6fd0;
+}
+
+html[data-theme="light"] .text-\[\#4ade80\],
+html[data-theme="light"] .text-\[\#22c55e\],
+html[data-theme="light"] .hover\:text-\[\#22c55e\]:hover {
+  color: #15803d;
+}
+
+html[data-theme="light"] .text-\[\#fb923c\],
+html[data-theme="light"] .text-\[\#ff7a3d\] {
+  color: #c2410c;
+}
+
+html[data-theme="light"] .text-\[\#e879f9\],
+html[data-theme="light"] .text-\[\#d44df0\] {
+  color: #a21caf;
+}
+
+html[data-theme="light"] .text-\[\#f87171\] {
+  color: #dc2626;
+}
+
+html[data-theme="light"] .placeholder\:text-\[\#555\]::placeholder,
+html[data-theme="light"] .placeholder\:text-\[\#333\]::placeholder {
+  color: var(--ink-subtle);
+}
+
+/* Borders and dividers */
+html[data-theme="light"] .border-\[\#262626\],
+html[data-theme="light"] .border-\[\#2a2a2a\],
+html[data-theme="light"] .border-\[\#242424\],
+html[data-theme="light"] .border-\[\#2f2f2f\],
+html[data-theme="light"] .border-\[\#222\],
+html[data-theme="light"] .border-\[\#333\],
+html[data-theme="light"] .border-white,
+html[data-theme="light"] .hover\:border-\[\#333\]:hover,
+html[data-theme="light"] .hover\:border-\[\#3a3a3a\]:hover,
+html[data-theme="light"] .group:hover .group-hover\:border-\[\#404040\] {
+  border-color: var(--hairline);
+}
+
+html[data-theme="light"] .border-\[\#1a1a1a\],
+html[data-theme="light"] .border-\[\#1f1f1f\],
+html[data-theme="light"] .border-\[\#141414\] {
+  border-color: var(--hairline-soft);
+}
+
+html[data-theme="light"] .ring-\[\#090909\],
+html[data-theme="light"] .focus-visible\:ring-offset-\[\#0a0a0a\]:focus-visible {
+  --tw-ring-offset-color: var(--canvas);
+}
+
+html[data-theme="light"] .focus-visible\:ring-white:focus-visible,
+html[data-theme="light"] .focus-visible\:ring-white\/40:focus-visible {
+  --tw-ring-color: var(--ink-muted);
+}
+
 .animate-fade-in { animation: fadeIn 0.3s ease forwards; }
 .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: no-preference) {

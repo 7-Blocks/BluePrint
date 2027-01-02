@@ -49,7 +49,7 @@ export function BrandLogo({
         className={cn(imageClass, "shrink-0 object-contain")}
       />
       {showWordmark && (
-        <span className={cn(textClass, "font-semibold text-white tracking-tight", textClassName)}>
+        <span className={cn(textClass, "font-semibold text-ink tracking-tight", textClassName)}>
           Blueprint
         </span>
       )}

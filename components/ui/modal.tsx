@@ -31,20 +31,20 @@ export function Modal({ open, onClose, title, children, className, size = "md" }
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-overlay backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          "relative w-full bg-[#141414] border border-[#262626] rounded-[20px] shadow-2xl animate-fade-in",
+          "relative w-full bg-surface-1 border border-hairline rounded-[20px] shadow-2xl animate-fade-in",
           sizes[size],
           className
         )}
       >
         {title && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#1a1a1a]">
-            <h2 className="text-[15px] font-semibold text-white">{title}</h2>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-hairline-soft">
+            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
             <button
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full text-[#999] hover:text-white hover:bg-[#1c1c1c] transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-surface-2 transition-colors"
               aria-label="Close"
             >
               <X size={16} />
