@@ -104,3 +104,24 @@ describe("shared main footer", () => {
   });
 });
 
+describe("shared header and footer container alignment", () => {
+  it("uses the same horizontal container in the landing nav as in the footer", () => {
+    const navSource = readFileSync(
+      path.join(repoRoot, "components/landing/nav.tsx"),
+      "utf8"
+    );
+    const footerSource = readFileSync(
+      path.join(repoRoot, "components/landing/footer.tsx"),
+      "utf8"
+    );
+
+    // Same outer padding and the same centered max width as the footer.
+    expect(footerSource).toContain("px-4 sm:px-6");
+    expect(footerSource).toContain("max-w-[1200px] mx-auto");
+
+    expect(navSource).toContain("px-4 sm:px-6");
+    expect(navSource).toContain("max-w-[1200px] mx-auto");
+    expect(navSource).not.toContain("px-3 sm:px-6");
+  });
+});
+
