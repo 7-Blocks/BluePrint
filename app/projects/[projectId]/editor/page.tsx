@@ -119,9 +119,10 @@ function EditorCanvas() {
       if (cancelled) return;
       const loaded = fromApiProject(data);
       setProject(loaded);
-      collab.initFromSnapshot(loaded.nodes, loaded.edges);
-      setNodes(toFlowNodes(loaded.nodes));
-      setEdges(toFlowEdges(loaded.edges));
+      if (collab.initFromSnapshot(loaded.nodes, loaded.edges)) {
+        setNodes(toFlowNodes(loaded.nodes));
+        setEdges(toFlowEdges(loaded.edges));
+      }
     }).catch((error: unknown) => {
       if (!cancelled) toast.error(error instanceof Error ? error.message : "Could not load project");
     });
@@ -133,14 +134,13 @@ function EditorCanvas() {
   }, []);
 
   useEffect(() => {
-    if (collab.nodes.length || collab.edges.length) {
-      const frame = requestAnimationFrame(() => {
-        setNodes(collab.nodes);
-        setEdges(collab.edges);
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [collab.nodes, collab.edges]);
+    if (!collab.graphReady) return;
+    const frame = requestAnimationFrame(() => {
+      setNodes(collab.nodes);
+      setEdges(collab.edges);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [collab.graphReady, collab.nodes, collab.edges]);
 
   const scheduleSave = useCallback((newNodes: Node[], newEdges: Edge[]) => {
     setSaveStatus("unsaved");

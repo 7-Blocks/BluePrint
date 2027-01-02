@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import * as Y from "yjs";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import { IndexeddbPersistence } from "y-indexeddb";
 import type { Node, Edge } from "@xyflow/react";
 import type { CanvasNode, CanvasEdge } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { getVisibleEdges } from "./visible-edges";
 
 export type CollabUser = {
   id: string;
@@ -64,6 +65,9 @@ export function useCollaboration(projectId: string) {
 
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const [graphProjectId, setGraphProjectId] = useState<string | null>(null);
+  const visibleEdges = useMemo(() => getVisibleEdges(nodes, edges), [nodes, edges]);
+  const graphReady = Boolean(projectId) && graphProjectId === projectId;
   const [awareness, setAwareness] = useState<CollabUser[]>([]);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("connecting");
   const [connected, setConnected] = useState(false);
@@ -73,6 +77,7 @@ export function useCollaboration(projectId: string) {
   useEffect(() => {
     if (!projectId) return;
 
+    let active = true;
     const ydoc = new Y.Doc();
     ydocRef.current = ydoc;
     hasSyncedRef.current = false;
@@ -83,17 +88,20 @@ export function useCollaboration(projectId: string) {
     idbRef.current = idb;
 
     idb.on("synced", () => {
+      if (!active) return;
       const nodesMap = ydoc.getMap<Record<string, unknown>>("nodes");
       const edgesMap = ydoc.getMap<Record<string, unknown>>("edges");
       if (nodesMap.size > 0) {
         setNodes(Array.from(nodesMap.values()).map(yMapToNode));
         setEdges(Array.from(edgesMap.values()).map(yMapToEdge));
+        setGraphProjectId(projectId);
       }
     });
 
     // Get Supabase session token for auth
     const supabase = createClient();
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
       const token = session?.access_token;
       if (!token) {
         setSaveStatus("error");
@@ -114,6 +122,7 @@ export function useCollaboration(projectId: string) {
           setSaveStatus("reconnecting");
         },
         onSynced() {
+          if (!active) return;
           hasSyncedRef.current = true;
           const pending = pendingSnapshotRef.current;
           if (pending) {
@@ -132,6 +141,7 @@ export function useCollaboration(projectId: string) {
           const edgesMap = ydoc.getMap<Record<string, unknown>>("edges");
           setNodes(Array.from(nodesMap.values()).map(yMapToNode));
           setEdges(Array.from(edgesMap.values()).map(yMapToEdge));
+          setGraphProjectId(projectId);
         },
         onAuthenticationFailed() {
           setSaveStatus("error");
@@ -193,11 +203,13 @@ export function useCollaboration(projectId: string) {
       const edgesMap = ydoc.getMap<Record<string, unknown>>("edges");
 
       const onNodesChange = () => {
+        if (!active) return;
         setNodes(Array.from(nodesMap.values()).map(yMapToNode));
         if (providerRef.current?.unsyncedChanges) setSaveStatus("saving");
       };
 
       const onEdgesChange = () => {
+        if (!active) return;
         setEdges(Array.from(edgesMap.values()).map(yMapToEdge));
         if (providerRef.current?.unsyncedChanges) setSaveStatus("saving");
       };
@@ -206,6 +218,8 @@ export function useCollaboration(projectId: string) {
     });
 
     return () => {
+      active = false;
+      setGraphProjectId(null);
       providerRef.current?.destroy();
       idbRef.current?.destroy();
       ydocRef.current?.destroy();
@@ -284,22 +298,23 @@ export function useCollaboration(projectId: string) {
 
   const initFromSnapshot = useCallback((snapshotNodes: CanvasNode[], snapshotEdges: CanvasEdge[]) => {
     const ydoc = ydocRef.current;
-    if (!ydoc) return;
-    if (!hasSyncedRef.current) {
-      pendingSnapshotRef.current = { nodes: snapshotNodes, edges: snapshotEdges };
-      return;
-    }
+    if (!ydoc) return false;
     const nodesMap = ydoc.getMap<Record<string, unknown>>("nodes");
     const edgesMap = ydoc.getMap<Record<string, unknown>>("edges");
-    if (nodesMap.size || edgesMap.size) return;
+    if (!hasSyncedRef.current) {
+      pendingSnapshotRef.current = { nodes: snapshotNodes, edges: snapshotEdges };
+      return nodesMap.size === 0 && edgesMap.size === 0;
+    }
+    if (nodesMap.size || edgesMap.size) return false;
     ydoc.transact(() => {
       snapshotNodes.forEach((n) => nodesMap.set(n.id, { id: n.id, type: n.type, position: n.position, data: n.data }));
       snapshotEdges.forEach((e) => edgesMap.set(e.id, { id: e.id, source: e.source, target: e.target, label: e.label }));
     });
+    return false;
   }, []);
 
   return {
-    nodes, edges, awareness, saveStatus, connected, currentUser, role,
+    nodes, edges: visibleEdges, graphReady, awareness, saveStatus, connected, currentUser, role,
     addNode, updateNode, deleteNode, addEdge, deleteEdge,
     updateNodePosition, syncNode, setCursor, setSelectedNode, initFromSnapshot,
   };
