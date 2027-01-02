@@ -142,7 +142,7 @@ export function HeroPreview() {
       <div
         ref={ambientLightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-6 -top-8 -bottom-4 rounded-full opacity-80 blur-2xl"
+        className="pointer-events-none absolute -inset-x-4 sm:-inset-x-6 -top-8 -bottom-4 rounded-full opacity-80 blur-2xl"
         style={{
           background:
             "radial-gradient(ellipse 68% 52% at 50% 48%, rgba(106, 76, 245, 0.18), rgba(0, 153, 255, 0.08) 48%, transparent 76%)",
