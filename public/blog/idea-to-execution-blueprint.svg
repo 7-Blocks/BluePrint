@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="ideaCoverTitle ideaCoverDesc">
+  <title id="ideaCoverTitle">An idea node branching into a structured project map</title>
+  <desc id="ideaCoverDesc">A lightbulb idea on the left connects through a branching map to feature cards and a milestone timeline, showing an idea turning into an executable blueprint.</desc>
+  <defs>
+    <linearGradient id="ideaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a12" />
+      <stop offset="0.5" stop-color="#0f1020" />
+      <stop offset="1" stop-color="#1a1130" />
+    </linearGradient>
+    <linearGradient id="ideaAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d44df0" />
+      <stop offset="1" stop-color="#6a4cf5" />
+    </linearGradient>
+    <linearGradient id="ideaCardEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6a4cf5" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#d44df0" stop-opacity="0.2" />
+    </linearGradient>
+    <radialGradient id="ideaGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d44df0" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#d44df0" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ideaGlowCool" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0099ff" stop-opacity="0.3" />
+      <stop offset="1" stop-color="#0099ff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="ideaGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#ideaBg)" />
+  <rect width="1200" height="630" fill="url(#ideaGrid)" />
+  <circle cx="180" cy="330" r="290" fill="url(#ideaGlow)" />
+  <circle cx="1060" cy="150" r="260" fill="url(#ideaGlowCool)" />
+
+  <!-- Idea bulb node -->
+  <g>
+    <circle cx="215" cy="315" r="86" fill="#180f2b" stroke="url(#ideaAccent)" stroke-width="3" />
+    <path d="M215 268c-23 0-42 19-42 42 0 15 8 28 20 35v13c0 5 4 9 9 9h26c5 0 9-4 9-9v-13c12-7 20-20 20-35 0-23-19-42-42-42z" fill="url(#ideaAccent)" fill-opacity="0.85" />
+    <rect x="203" y="372" width="24" height="8" rx="4" fill="#f0a9ff" />
+    <g stroke="#f6d5ff" stroke-width="4" stroke-linecap="round">
+      <path d="M215 214v-22" />
+      <path d="M155 236l-16-16" />
+      <path d="M275 236l16-16" />
+    </g>
+  </g>
+
+  <!-- Connectors -->
+  <g fill="none" stroke="#7b52e0" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 11">
+    <path d="M302 315c80 0 70-140 150-140" />
+    <path d="M302 315h150" />
+    <path d="M302 315c80 0 70 140 150 140" />
+  </g>
+  <g fill="#a892ff">
+    <circle cx="452" cy="175" r="6" />
+    <circle cx="452" cy="315" r="6" />
+    <circle cx="452" cy="455" r="6" />
+  </g>
+
+  <!-- Feature cards -->
+  <g>
+    <rect x="484" y="126" width="300" height="98" rx="20" fill="#14142a" stroke="url(#ideaCardEdge)" stroke-width="2" />
+    <rect x="510" y="152" width="54" height="12" rx="6" fill="#6a4cf5" />
+    <rect x="510" y="178" width="210" height="10" rx="5" fill="#33334f" />
+    <rect x="510" y="196" width="150" height="10" rx="5" fill="#28283f" />
+
+    <rect x="484" y="266" width="300" height="98" rx="20" fill="#14142a" stroke="url(#ideaCardEdge)" stroke-width="2" />
+    <rect x="510" y="292" width="80" height="12" rx="6" fill="#d44df0" />
+    <rect x="510" y="318" width="190" height="10" rx="5" fill="#33334f" />
+    <rect x="510" y="336" width="128" height="10" rx="5" fill="#28283f" />
+
+    <rect x="484" y="406" width="300" height="98" rx="20" fill="#14142a" stroke="url(#ideaCardEdge)" stroke-width="2" />
+    <rect x="510" y="432" width="40" height="12" rx="6" fill="#0099ff" />
+    <rect x="510" y="458" width="230" height="10" rx="5" fill="#33334f" />
+    <rect x="510" y="476" width="164" height="10" rx="5" fill="#28283f" />
+  </g>
+
+  <!-- Step rail -->
+  <g>
+    <path d="M840 175h120c30 0 54 24 54 54v186c0 30-24 54-54 54H830" fill="none" stroke="#2c2c48" stroke-width="3" stroke-linecap="round" />
+    <g>
+      <circle cx="920" cy="175" r="15" fill="#131324" stroke="#6a4cf5" stroke-width="2" />
+      <circle cx="920" cy="175" r="5" fill="#6a4cf5" />
+      <circle cx="1014" cy="315" r="15" fill="#131324" stroke="#d44df0" stroke-width="2" />
+      <circle cx="1014" cy="315" r="5" fill="#d44df0" />
+      <circle cx="920" cy="455" r="15" fill="#131324" stroke="#0099ff" stroke-width="2" />
+      <circle cx="920" cy="455" r="5" fill="#0099ff" />
+    </g>
+    <rect x="862" y="228" width="62" height="10" rx="5" fill="#2c2c48" />
+  </g>
+</svg>
