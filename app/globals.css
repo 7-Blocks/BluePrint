@@ -356,3 +356,28 @@ html[data-theme="light"] .focus-visible\:ring-white\/40:focus-visible {
   .animate-workflow-dash { animation: workflow-dash 1.8s linear infinite; }
   .animate-workflow-flow-y { animation: workflow-flow-y 2.2s ease-in-out infinite; }
 }
+
+/* Landing footer: its palette is the inverse of the active theme.
+   Dark mode (default) shows a light panel; light mode shows a dark panel.
+   Components read these variables, so no footer-specific theme logic is needed. */
+.landing-footer {
+  --footer-panel: #e8e8e8;
+  --footer-ink: #000000;
+  --footer-ink-link: #404040;
+  --footer-ink-body: #525252;
+  --footer-ink-muted: #666666;
+  --footer-line: rgb(0 0 0 / 0.15);
+  --footer-line-faint: rgb(0 0 0 / 0.2);
+  --footer-line-strong: rgb(0 0 0 / 0.3);
+}
+
+html[data-theme="light"] .landing-footer {
+  --footer-panel: #141414;
+  --footer-ink: #ffffff;
+  --footer-ink-link: #d4d4d4;
+  --footer-ink-body: #a3a3a3;
+  --footer-ink-muted: #999999;
+  --footer-line: rgb(255 255 255 / 0.15);
+  --footer-line-faint: rgb(255 255 255 / 0.2);
+  --footer-line-strong: rgb(255 255 255 / 0.3);
+}
