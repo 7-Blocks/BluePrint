@@ -56,7 +56,7 @@ export function LandingNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6"
+      className="fixed top-3 sm:top-4 left-0 right-0 mx-auto z-50 w-[min(1200px,calc(100%-2rem))] sm:w-[min(1200px,calc(100%-3rem))]"
     >
       <div
         className={`w-full h-14 px-5 sm:px-6 flex items-center justify-between gap-4 min-w-0 rounded-2xl border transition-all duration-300 ${
