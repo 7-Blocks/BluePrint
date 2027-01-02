@@ -49,6 +49,7 @@ export function LandingNav() {
     { label: "Pricing", href: "/pricing" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
+    { label: "Careers", href: "/careers" },
   ];
 
   return (
