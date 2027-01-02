@@ -55,7 +55,7 @@ export function LandingNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-3 sm:px-6"
+      className="fixed top-3 sm:top-4 left-0 right-0 mx-auto z-50 w-[min(1200px,calc(100%-2rem))] sm:w-[min(1200px,calc(100%-3rem))]"
     >
       <div
         className={`w-full h-14 px-5 sm:px-6 flex items-center justify-between gap-4 min-w-0 rounded-2xl border transition-all duration-300 ${
@@ -114,7 +114,7 @@ export function LandingNav() {
       {mobileOpen && (
         <div
           id={MOBILE_MENU_ID}
-          className="absolute top-[calc(3.5rem+0.5rem)] left-3 right-3 sm:left-6 sm:right-6 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overflow-x-hidden bg-[#090909]/95 backdrop-blur-md border border-[#1f1f1f] rounded-2xl px-4 pt-3 pb-4 flex flex-col gap-1 md:hidden"
+          className="absolute top-[calc(3.5rem+0.5rem)] left-0 right-0 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overflow-x-hidden bg-[#090909]/95 backdrop-blur-md border border-[#1f1f1f] rounded-2xl px-4 pt-3 pb-4 flex flex-col gap-1 md:hidden"
         >
           {links.map((l) => (
             <Link
