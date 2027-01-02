@@ -26,7 +26,7 @@ export function Tooltip({ content, children, side = "top" }: TooltipProps) {
       {visible && (
         <div
           className={cn(
-            "absolute z-50 px-2 py-1 text-[12px] font-medium text-white bg-[#1c1c1c] border border-[#262626] rounded-[6px] whitespace-nowrap pointer-events-none",
+            "absolute z-50 px-2 py-1 text-[12px] font-medium text-ink bg-surface-2 border border-hairline rounded-[6px] whitespace-nowrap pointer-events-none",
             positions[side]
           )}
         >

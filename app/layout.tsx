@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { Toaster } from "sonner";
+import Script from "next/script";
 import { CursorManager } from "@/components/ui/cursor-manager";
 import { Analytics } from "@vercel/analytics/next";
+import { ThemeProvider, themeInitScript } from "@/components/theme/theme-provider";
+import { ThemedToaster } from "@/components/theme/themed-toaster";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,19 +25,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-[#090909] text-white antialiased">
-        <CursorManager>{children}</CursorManager>
-        <Toaster
-          theme="dark"
-          toastOptions={{
-            style: {
-              background: "#141414",
-              border: "1px solid #262626",
-              color: "#ffffff",
-            },
-          }}
-        />
+    <html
+      lang="en"
+      className={`${inter.variable} h-full`}
+      data-theme="dark"
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies the persisted theme before first paint (no theme flash). */}
+        <Script id="blueprint-theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
+      </head>
+      <body className="min-h-full flex flex-col bg-canvas text-ink antialiased">
+        <ThemeProvider>
+          <CursorManager>{children}</CursorManager>
+          <ThemedToaster />
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>
