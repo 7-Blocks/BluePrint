@@ -50,7 +50,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Conditions", href: "/terms-and-conditions" },
-      { label: "Cookies", comingSoon: true },
+      { label: "Cookies", href: "/cookies-policy" },
     ],
   },
 ];

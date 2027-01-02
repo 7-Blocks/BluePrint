@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import Link from "next/link";
 import {
   LegalDocumentLayout,
   type LegalSection,
@@ -177,6 +178,10 @@ const sections: LegalSection[] = [
           You can control or delete cookies through your browser settings.
           Disabling essential authentication cookies may prevent you from
           signing in or accessing saved workspaces.
+        </p>
+        <p>
+          For more details, see our{" "}
+          <Link href="/cookies-policy">Cookies Policy</Link>.
         </p>
       </>
     ),

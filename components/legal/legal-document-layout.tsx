@@ -12,6 +12,7 @@ export interface LegalDocumentLayoutProps {
   title: string;
   subtitle: string;
   lastUpdated: string;
+  lastUpdatedIso?: string;
   intro: string;
   sections: LegalSection[];
   otherPage: {
@@ -25,6 +26,7 @@ export function LegalDocumentLayout({
   title,
   subtitle,
   lastUpdated,
+  lastUpdatedIso,
   intro,
   sections,
   otherPage,
@@ -44,7 +46,7 @@ export function LegalDocumentLayout({
             {subtitle}
           </p>
           <p className="mt-5 text-sm text-zinc-500">
-            Last Updated: <time dateTime={lastUpdated}>{lastUpdated}</time>
+            Last Updated: <time dateTime={lastUpdatedIso ?? lastUpdated}>{lastUpdated}</time>
           </p>
           <p className="mt-6 text-[15px] leading-7 text-zinc-300">{intro}</p>
         </header>
