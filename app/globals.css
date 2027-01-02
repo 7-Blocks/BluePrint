@@ -350,6 +350,33 @@ html[data-theme="light"] .focus-visible\:ring-white\/40:focus-visible {
   --tw-ring-color: var(--ink-muted);
 }
 
+/* Authentication split-screen branding panel */
+.auth-brand-panel {
+  background-color: #14206b;
+  background-image:
+    radial-gradient(120% 90% at 8% 0%, rgba(0, 153, 255, 0.5) 0%, transparent 55%),
+    radial-gradient(100% 100% at 100% 100%, rgba(212, 77, 240, 0.35) 0%, transparent 60%),
+    linear-gradient(135deg, #0f3bbd 0%, #3b2fd0 48%, #6a4cf5 100%);
+}
+
+html[data-theme="light"] .auth-brand-panel {
+  background-color: #1d4ed8;
+  background-image:
+    radial-gradient(120% 90% at 8% 0%, rgba(0, 153, 255, 0.42) 0%, transparent 55%),
+    radial-gradient(100% 100% at 100% 100%, rgba(212, 77, 240, 0.3) 0%, transparent 60%),
+    linear-gradient(135deg, #1d4ed8 0%, #4f46e5 50%, #7c3aed 100%);
+}
+
+@keyframes auth-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -18px, 0) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-brand-orb { animation: auth-float 9s ease-in-out infinite; }
+  .auth-brand-orb-slow { animation: auth-float 13s ease-in-out infinite; }
+}
+
 .animate-fade-in { animation: fadeIn 0.3s ease forwards; }
 .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: no-preference) {
