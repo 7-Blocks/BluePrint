@@ -61,6 +61,38 @@ const MARKETING_PAGES = ["about", "contact", "features", "pricing"] as const;
 const SECONDARY_FOOTER_COPY =
   "From scattered ideas to clear, collaborative project plans.";
 
+describe("footer theme inversion", () => {
+  it("drives footer colours from a palette that inverts with the active theme", () => {
+    const footerSource = readFileSync(
+      path.join(repoRoot, "components/landing/footer.tsx"),
+      "utf8"
+    );
+    const css = readFileSync(path.join(repoRoot, "app/globals.css"), "utf8");
+
+    expect(footerSource).toContain("bg-[var(--footer-panel)]");
+    expect(footerSource).not.toContain("bg-[#e8e8e8]");
+    expect(footerSource).toMatch(/className="landing-footer [^"]*bg-\[var\(--footer-panel\)\]/);
+
+    // Read only the body of each rule, not everything after its selector.
+    const ruleBody = (selector: string): string => {
+      const start = css.indexOf(selector);
+      expect(start).toBeGreaterThanOrEqual(0);
+      const open = css.indexOf("{", start);
+      const close = css.indexOf("}", open);
+      return css.slice(open + 1, close);
+    };
+
+    const darkBody = ruleBody("\n.landing-footer {");
+    expect(darkBody).toMatch(/--footer-panel:\s*#e8e8e8/);
+    expect(darkBody).toMatch(/--footer-line-faint:\s*rgb\(0 0 0 \/ 0\.2\)/);
+
+    const lightBody = ruleBody('html[data-theme="light"] .landing-footer {');
+    expect(lightBody).toMatch(/--footer-panel:\s*#141414/);
+    expect(lightBody).toMatch(/--footer-ink:\s*#ffffff/);
+    expect(lightBody).toMatch(/--footer-line-faint:\s*rgb\(255 255 255 \/ 0\.2\)/);
+  });
+});
+
 describe("shared main footer", () => {
   it("keeps the homepage main footer markup in one shared component", () => {
     const footerPath = path.join(repoRoot, "components/landing/footer.tsx");

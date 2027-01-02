@@ -6,12 +6,12 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { FOOTER_COLUMNS, FOOTER_SOCIAL_LINKS } from "@/lib/landing-footer";
 
 const FOOTER_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center text-sm font-medium text-[#404040] hover:text-black hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors";
+  "inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--footer-ink-link)] hover:text-[var(--footer-ink)] hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--footer-ink)] motion-safe:transition-colors";
 
 export function LandingFooter() {
   return (
     <footer className="px-4 sm:px-6 py-12">
-      <div className="max-w-[1200px] mx-auto bg-[#e8e8e8] rounded-[30px] overflow-hidden text-black [container-type:inline-size]">
+      <div className="landing-footer max-w-[1200px] mx-auto bg-[var(--footer-panel)] rounded-[30px] overflow-hidden text-[var(--footer-ink)] [container-type:inline-size]">
 
         <div className="p-6 sm:p-10 lg:p-12">
 
@@ -20,19 +20,19 @@ export function LandingFooter() {
             <div>
               <Link
                 href="/"
-                className="inline-flex min-h-[44px] items-center mb-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
+                className="inline-flex min-h-[44px] items-center mb-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--footer-ink)]"
               >
-                <BrandLogo size="lg" textClassName="text-black" />
+                <BrandLogo size="lg" textClassName="text-[var(--footer-ink)]" />
               </Link>
 
-              <p className="text-sm text-[#525252] leading-relaxed max-w-[280px]">
+              <p className="text-sm text-[var(--footer-ink-body)] leading-relaxed max-w-[280px]">
                 From scattered ideas to crystal-clear project plans.
               </p>
             </div>
 
             <Link
               href="/contact"
-              className="inline-flex min-h-[48px] items-center justify-center gap-4 border border-black rounded-full px-8 py-3 text-lg font-medium hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center gap-4 border border-[var(--footer-ink)] rounded-full px-8 py-3 text-lg font-medium hover:bg-[var(--footer-ink)] hover:text-[var(--footer-panel)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--footer-ink)] motion-safe:transition-colors"
             >
               Contact Us
               <ArrowRight size={20} aria-hidden="true" />
@@ -47,7 +47,7 @@ export function LandingFooter() {
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title} className="min-w-0">
 
-                <h3 className="text-[15px] font-semibold text-black mb-3">
+                <h3 className="text-[15px] font-semibold text-[var(--footer-ink)] mb-3">
                   {col.title}
                 </h3>
 
@@ -72,11 +72,11 @@ export function LandingFooter() {
                           {item.label}
                         </Link>
                       ) : (
-                        <span className="inline-flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm text-[#666]">
+                        <span className="inline-flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-1 py-1 text-sm text-[var(--footer-ink-muted)]">
                           <span>{item.label}</span>
 
                           {item.comingSoon && (
-                            <span className="rounded-full border border-black/20 px-2 py-1 text-[10px] whitespace-nowrap">
+                            <span className="rounded-full border border-[var(--footer-line-faint)] px-2 py-1 text-[10px] whitespace-nowrap">
                               Coming soon
                             </span>
                           )}
@@ -92,9 +92,9 @@ export function LandingFooter() {
           </nav>
 
           {/* Copyright and social links */}
-          <div className="border-t border-black/15 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="border-t border-[var(--footer-line)] pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-            <p className="text-xs text-[#525252]">
+            <p className="text-xs text-[var(--footer-ink-body)]">
               © 2027 7Blocks. All rights reserved.
             </p>
 
@@ -106,7 +106,7 @@ export function LandingFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-black/30 rounded-full px-4 text-sm font-medium hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black motion-safe:transition-colors"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[var(--footer-line-strong)] rounded-full px-4 text-sm font-medium hover:bg-[var(--footer-ink)] hover:text-[var(--footer-panel)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--footer-ink)] motion-safe:transition-colors"
                 >
                   {label === "GitHub" && (
                     <svg
